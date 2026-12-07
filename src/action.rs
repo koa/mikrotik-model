@@ -56,6 +56,34 @@ action!(Ping, Observe, b"/ping", |this, builder| builder
         format!("{}", this.interval.as_secs_f32()).as_bytes()
     ));
 
+/// `/ping` from the device with packets of `size` bytes (the IP packet, as RouterOS counts it),
+/// not to be fragmented where `do_not_fragment`: whether a link carries its MTU. A packet larger
+/// than the way out with `do-not-fragment` gets no answer but rows with `status=packet too
+/// large and cannot be fragmented` and `received=0` (CHR 7.24.6); answered rows carry `size`,
+/// `time` and the running `sent`, `received`, `min-rtt`, `avg-rtt`, `max-rtt` like [`Ping`].
+pub struct PingSized {
+    pub address: IpAddr,
+    pub count: u8,
+    pub interval: Duration,
+    pub size: u16,
+    pub do_not_fragment: bool,
+}
+action!(PingSized, Observe, b"/ping", |this, builder| {
+    let builder = builder
+        .attribute(b"address", this.address.to_string().as_bytes())
+        .attribute(b"count", this.count.to_string().as_bytes())
+        .attribute(
+            b"interval",
+            format!("{}", this.interval.as_secs_f32()).as_bytes(),
+        )
+        .attribute(b"size", this.size.to_string().as_bytes());
+    if this.do_not_fragment {
+        builder.attribute(b"do-not-fragment", b"")
+    } else {
+        builder
+    }
+});
+
 /// `/tool/fetch` of `url`, the result not kept: whether a connection gets through, from
 /// `src_address` where given, for at most `duration` where given, and with the server's
 /// certificate checked against the device's trusted ones where `check_certificate`. A dropped
