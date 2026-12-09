@@ -64,7 +64,14 @@ text match fields as enums) and went; one needed again is modeled then, against 
 Adding a new RouterOS config path is normally just a new `.txt` file in `ros_model/`, following
 the existing DSL (`id`/`ref=X`, `ref=>X`, `o`, `ro`, `mu`, `ordered`, `k`, `unset`, `empty`, `unique`, `blocks-removal`, `after-add`,
 `enum=...`, scalar types) — no
-generator source changes needed for a simple addition.
+generator source changes needed for a simple addition. A path whose menu has another shape on
+other boards gets a second definition with a type name of its own in the header (`as=<path>`):
+`/interface/ethernet/switch` is single on a CRS1xx (`set` without numbers) and listed by name on
+a Prestera switch (CRS3xx: `as=interface/ethernet/listed-switch`, with its `port`); the macro
+knows such a definition by that name (`by_key(path = "interface/ethernet/listed-switch", …)`),
+the commands keep the path. A read-only key may refer to another entry (`name: ro; id;
+ref=>interface` of such a port, the interface's name): an update found by it then waits for the
+entry of that name (`MutationOrdering::finds`), as after a rename.
 
 `k` (keep-if-none: a `None` target leaves the device's value alone) is only for fields where the
 existing value can't falsify the result, e.g. a hardware `mac-address`. A field that is merely

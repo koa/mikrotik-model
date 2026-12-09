@@ -972,3 +972,14 @@ impl Default for IpNeighborDiscoverySettingsCfg {
         }
     }
 }
+/// RouterOS's factory setting of a Prestera switch's L3 hardware offloading (lab-np2, 7.24.6):
+/// IPv4 only, no restart of the switch chip after an error, ICMP errors answered.
+impl Default for InterfaceEthernetSwitchL3HwSettingsCfg {
+    fn default() -> Self {
+        InterfaceEthernetSwitchL3HwSettingsCfg {
+            ipv_6_hw: false,
+            autorestart: Some(false),
+            icmp_reply_on_error: Some(true),
+        }
+    }
+}

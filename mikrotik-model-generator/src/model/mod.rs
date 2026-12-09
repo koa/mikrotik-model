@@ -27,6 +27,10 @@ pub struct Entity {
     /// may have been changed: an entry the target no longer has takes one the target adds
     /// (a `set` of its key) instead of being removed
     pub reuse: bool,
+    /// the name its types take instead of the path's (`as=<path>`): a second definition of a
+    /// path whose menu has another shape on other boards (the CRS1xx's single switch beside the
+    /// switches a CRS3xx lists by name)
+    pub type_path: Option<Box<[Box<str>]>>,
 }
 
 pub struct RosTypeEntry {
@@ -63,11 +67,13 @@ impl Entity {
                         can_add: false,
                         no_default: false,
                         reuse: false,
+                        type_path: None,
                     };
                     for param in params.split(';') {
                         if let Some((key, value)) = param.split_once('=') {
                             match key.trim() {
                                 "id" => entity.key_field = Some(value.trim().into()),
+                                "as" => entity.type_path = Some(parse_path(value.trim())),
                                 &_ => {
                                     panic!("Unknown param: {param}")
                                 }
@@ -94,6 +100,7 @@ impl Entity {
                         can_add: false,
                         no_default: false,
                         reuse: false,
+                        type_path: None,
                     }
                 };
                 if let Some(entity) = current_entity.replace(entity) {
@@ -109,6 +116,7 @@ impl Entity {
                     can_add: false,
                     no_default: false,
                     reuse: false,
+                    type_path: None,
                 }) {
                     collected_entities.push(entity);
                 }
@@ -122,6 +130,7 @@ impl Entity {
                     can_add: true,
                     no_default: false,
                     reuse: false,
+                    type_path: None,
                 }) {
                     collected_entities.push(entity);
                 }
@@ -152,6 +161,9 @@ impl Entity {
         }
         if self.reuse {
             write!(writer, "reuse;")?;
+        }
+        if let Some(type_path) = &self.type_path {
+            write!(writer, "as={};", type_path.join("/"))?;
         }
         writer.write_char('\n')?;
         for field in &self.fields {
@@ -690,6 +702,7 @@ impl Entity {
         let id_struct_ident = self.id_struct_type(id_field);
         let struct_ident = self.struct_ident_cfg();
         let filter = self.dynamic_filter();
+        let key_reference = Self::key_reference(id_field);
 
         parse_quote! {
             impl resource::KeyedResource for #id_struct_ident {
@@ -699,6 +712,7 @@ impl Entity {
                 fn key_name() -> &'static [u8] {
                     #field_name
                 }
+                #key_reference
 
                 fn key_value(&self) -> &#id_field_type {
                     &self.#id_field_name
@@ -1558,7 +1572,9 @@ impl Entity {
     }
 
     fn struct_name(&self) -> Box<str> {
-        self.path
+        self.type_path
+            .as_deref()
+            .unwrap_or(&self.path)
             .iter()
             .map(|c| c.as_ref().to_case(Case::UpperCamel))
             .collect()
@@ -1892,7 +1908,8 @@ impl Entity {
                 let ident = field.generate_field_name();
                 if read_only_id {
                     if field == id_field {
-                        Some(parse_quote!(&self.data_id.#ident))
+                        // the key is a field of its own beside `data`
+                        Some(parse_quote!(&self.#ident))
                     } else {
                         if field.is_read_only {
                             None

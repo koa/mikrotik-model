@@ -7,6 +7,7 @@ mod dhcp;
 mod dhcp_v6_client;
 mod ethernet;
 mod firewall;
+mod l3hw;
 mod lease;
 mod logging;
 mod nd;

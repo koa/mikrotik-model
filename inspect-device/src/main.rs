@@ -236,6 +236,7 @@ async fn process_entry(
             can_add,
             no_default: false,
             reuse: false,
+            type_path: None,
         });
     if !can_remove && !can_find && !can_add {
         entity.is_single = true;

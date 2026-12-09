@@ -18,8 +18,12 @@ mod test;
 pub fn mikrotik_model(item: TokenStream) -> Result<TokenStream, Error> {
     let mut known_structs = HashMap::new();
     for entity in known_entities() {
+        // a second definition of a path (`as=`) is known by its own name, the commands keep
+        // the path
         let path = entity
-            .path
+            .type_path
+            .as_deref()
+            .unwrap_or(&entity.path)
             .iter()
             .map(|s| s.as_ref())
             .collect::<Vec<&str>>()

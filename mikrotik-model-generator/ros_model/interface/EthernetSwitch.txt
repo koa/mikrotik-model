@@ -120,6 +120,46 @@ tx-multiple-collision: o; ro;
 tx-excessive-collision: o; ro;
 tx-rx-1024-1518: o; ro;
 tx-rx-1519-max: o; ro;
+# a Prestera switch (CRS3xx/4xx/5xx/8xx, CCR2116, CCR2216) as RouterOS lists it, by name: `set
+# switch1 …`, beside the CRS1xx's single one above (lab-np2, CRS318-16P-2S+ on 7.24.6, reports
+# `type=Marvell-98DX226S`); L3 hardware offloading routes in the chip, past the firewall
+/interface/ethernet/switch:id=name;as=interface/ethernet/listed-switch
+.id: ro; Id
+name: ro; id
+l3-hw-offloading: bool
+qos-hw-offloading: o; bool
+type: o; ro
+mirror-target: o; ro
+rspan: o; ro
+rspan-ingress-vlan-id: o; ro
+rspan-egress-vlan-id: o; ro
+invalid: o; ro
+
+# a Prestera switch's port by its name, the interface's: `l3-hw-offloading=no` sends what is
+# routed to or from it through the CPU, so the firewall sees it (lab-np2 7.24.6)
+/interface/ethernet/switch/port:id=name;as=interface/ethernet/listed-switch/port
+.id: ro; Id
+name: ro; id; ref=>interface
+l3-hw-offloading: bool
+switch: o; ro
+storm-rate: o; ro
+limit-broadcasts: o; ro
+limit-unknown-multicasts: o; ro
+limit-unknown-unicasts: o; ro
+mirror-egress: o; ro
+mirror-ingress: o; ro
+running: o; ro
+invalid: o; ro
+
+# L3 hardware offloading's settings of a Prestera switch: `ipv6-hw` routes IPv6 in the chip too,
+# off by default; `hw-supports-fasttrack` says whether the chip takes fasttracked connections (a
+# 98DX226S doesn't; lab-np2 7.24.6)
+/interface/ethernet/switch/l3hw-settings:is-single;no-default
+ipv6-hw: bool
+autorestart: o; bool
+icmp-reply-on-error: o; bool
+hw-supports-fasttrack: o; ro
+
 /interface/ethernet/switch/host:can-add;
 copy-to-cpu: bool
 drop: bool
