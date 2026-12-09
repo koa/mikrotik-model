@@ -1,11 +1,12 @@
 //! Static decode tests for the firewall (`ros_model/ip/Firewall.txt`, `ipv6/Firewall.txt`)
-//! and the OSPF instance, with the API output of CHR 7.24.5 and of an SXT updated from
-//! RouterOS 6 to 7.23.8.
+//! and the OSPF instance, with the API output of CHR 7.24.5, of an SXT updated from RouterOS 6
+//! to 7.23.8 and of lab-np2 (7.24.6) with FastTrack.
 
 use crate::model::{
-    IpFirewallFilterAction, IpFirewallFilterCfg, IpFirewallFilterCfgBuilder, IpFirewallNatAction,
-    IpFirewallNatCfg, IpFirewallNatCfgBuilder, Ipv6FirewallFilterAction, Ipv6FirewallFilterCfg,
-    Ipv6FirewallFilterCfgBuilder, RoutingOspfInstanceCfg, RoutingOspfInstanceCfgBuilder,
+    IpFirewallFilter, IpFirewallFilterAction, IpFirewallFilterBuilder, IpFirewallFilterCfg,
+    IpFirewallFilterCfgBuilder, IpFirewallNatAction, IpFirewallNatCfg, IpFirewallNatCfgBuilder,
+    Ipv6FirewallFilterAction, Ipv6FirewallFilterCfg, Ipv6FirewallFilterCfgBuilder,
+    RoutingOspfInstanceCfg, RoutingOspfInstanceCfgBuilder,
 };
 use crate::resource::{AppendFieldResult, DeserializeRosBuilder, DeserializeRosResource};
 
@@ -39,6 +40,23 @@ fn rule_added_without_disabled_is_enabled() {
         (b"comment", b"defconf: fasttrack"),
     ]);
     assert!(!rule.disabled);
+}
+
+/// The rule RouterOS adds while FastTrack is active reports no `invalid` (`default=false`; lab-np2,
+/// netPower 16P on 7.24.6, after a `fasttrack-connection` rule): without, the whole filter
+/// couldn't be read.
+#[test]
+fn reads_fasttracks_dummy_rule() {
+    let rule: IpFirewallFilter = build::<IpFirewallFilterBuilder, _>(&[
+        (b".id", b"*3"),
+        (b"action", b"passthrough"),
+        (b"chain", b"forward"),
+        (b"comment", b"special dummy rule to show fasttrack counters"),
+        (b"dynamic", b"true"),
+    ]);
+    assert_eq!(rule.cfg.action, IpFirewallFilterAction::Passthrough);
+    assert!(rule.status.dynamic);
+    assert!(!rule.status.invalid);
 }
 
 /// A rule added without `action` doesn't report it either, in the filter and NAT: it accepts

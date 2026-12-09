@@ -171,7 +171,9 @@ Y, without `destination` at the end (CHR 7.24.5).
 
 `default=<value>` gives a required field the value RouterOS leaves out: a firewall rule added
 without `disabled` doesn't report it (`default=false`), nor one added without `action`
-(`default=accept` in `/ip/firewall/filter`, `nat` and `/ipv6/firewall/filter`), nor does an entry of the wifi tables
+(`default=accept` in `/ip/firewall/filter`, `nat` and `/ipv6/firewall/filter`), nor does the
+dynamic rule RouterOS adds while FastTrack is active report `invalid` (`default=false`, lab-np2
+7.24.6: without, the whole filter couldn't be read), nor does an entry of the wifi tables
 (`aaa`, `channel`, `configuration`, `datapath`, `interworking`, `provisioning`, `security`,
 `steering`; 7.24.5, `multi-passphrase` does), nor does the OSPF instance an update from
 RouterOS 6 brings report `vrf` (`default=main`). A dhcp-client with

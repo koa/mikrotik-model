@@ -32,7 +32,7 @@ protocol: unset; o
 src-address: unset; o
 src-address-list: unset; o
 dynamic: ro; bool
-invalid: ro; bool
+invalid: ro; bool; default=false
 
 /ip/firewall/nat:can-add;
 .id: ro;id;Id
@@ -52,4 +52,4 @@ src-address: unset; o
 to-addresses: unset; o
 to-ports: unset; o
 dynamic: ro; bool
-invalid: ro; bool
+invalid: ro; bool; default=false

@@ -67,7 +67,7 @@ tcp-flags: o
 tcp-mss: unset; o
 time: unset; o
 tls-host: o
-invalid: ro; bool
+invalid: ro; bool; default=false
 about: ro; o
 bytes: ro; 
 dynamic: ro; bool
