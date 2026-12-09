@@ -136,11 +136,12 @@ rspan-egress-vlan-id: o; ro
 invalid: o; ro
 
 # a Prestera switch's port by its name, the interface's: `l3-hw-offloading=no` sends what is
-# routed to or from it through the CPU, so the firewall sees it (lab-np2 7.24.6)
+# routed to or from it through the CPU, so the firewall sees it (lab-np2 7.24.6); the port towards
+# the CPU (`switch1-cpu`) has no such setting
 /interface/ethernet/switch/port:id=name;as=interface/ethernet/listed-switch/port
 .id: ro; Id
 name: ro; id; ref=>interface
-l3-hw-offloading: bool
+l3-hw-offloading: o; bool
 switch: o; ro
 storm-rate: o; ro
 limit-broadcasts: o; ro

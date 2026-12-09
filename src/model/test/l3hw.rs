@@ -68,7 +68,27 @@ fn decodes_a_prestera_switch_port() {
             (b"switch", b"switch1"),
         ]);
     assert_eq!(port.status.name, b"e08-lab-crs226".as_slice().into());
-    assert!(port.cfg.l_3_hw_offloading);
+    assert_eq!(port.cfg.l_3_hw_offloading, Some(true));
+}
+
+/// The port towards the CPU reports no `l3-hw-offloading`.
+#[test]
+fn decodes_the_port_towards_the_cpu() {
+    let port: InterfaceEthernetListedSwitchPort =
+        build::<InterfaceEthernetListedSwitchPortBuilder, _>(&[
+            (b".id", b"*1000000"),
+            (b"invalid", b"false"),
+            (b"limit-broadcasts", b"true"),
+            (b"limit-unknown-multicasts", b"false"),
+            (b"limit-unknown-unicasts", b"false"),
+            (b"mirror-egress", b"false"),
+            (b"mirror-ingress", b"false"),
+            (b"name", b"switch1-cpu"),
+            (b"running", b"true"),
+            (b"storm-rate", b"10000"),
+            (b"switch", b"switch1"),
+        ]);
+    assert_eq!(port.cfg.l_3_hw_offloading, None);
 }
 
 #[test]
