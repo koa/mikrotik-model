@@ -55,11 +55,11 @@ nv2-cell-radius: o; u8
 nv2-downlink-ratio: o
 nv2-mode: o; enum=dynamic-downlink,fixed-downlink,sync-master,sync-slave
 nv2-noise-floor-offset: o
-nv2-preshared-key: o
+nv2-preshared-key: secret; o
 nv2-qos: o; enum=default, frame-priority
 nv2-queue-count: o; u8
 nv2-security: o; EnabledDisabled
-nv2-sync-secret: o
+nv2-sync-secret: secret; o
 on-fail-retry-time: o; Duration
 preamble-mode: o; enum=both, long, short
 prism-cardtype: o; enum=100mW, 200mW, 300mW

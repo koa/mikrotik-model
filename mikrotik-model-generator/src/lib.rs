@@ -4,7 +4,7 @@ use include_dir::{include_dir, Dir};
 use proc_macro2::{Ident, Literal, Span};
 use std::{
     collections::HashSet,
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, BTreeSet, HashMap},
     hash::{DefaultHasher, Hash, Hasher},
     sync::LazyLock,
     vec,
@@ -101,9 +101,13 @@ pub fn generator() -> syn::File {
     let mut entries_by_incoming_references = HashMap::new();
 
     let mut static_only_paths = Vec::new();
+    let mut secret_fields = BTreeSet::new();
     for entity in known_entities() {
         if entity.finds_static_only() {
             static_only_paths.push(entity.path.join("/"));
+        }
+        for field in entity.secret_fields() {
+            secret_fields.insert((entity.path.join("/"), field.to_string()));
         }
         let (entity_items, enum_fields, references) = entity.generate_code();
         for item in entity_items {
@@ -302,6 +306,21 @@ pub fn generator() -> syn::File {
         /// `api`), which RouterOS refuses to change ("this is configured elsewhere").
         pub fn finds_static_only(path: &[u8]) -> bool {
             matches!(path, #(#static_only_paths)|*)
+        }
+    ));
+
+    let secret_fields = secret_fields.iter().map(|(path, field)| {
+        let path = syn::LitByteStr::new(path.as_bytes(), proc_macro2::Span::call_site());
+        let field = syn::LitByteStr::new(field.as_bytes(), proc_macro2::Span::call_site());
+        let pattern: syn::Pat = parse_quote!((#path, #field));
+        pattern
+    });
+    items.push(parse_quote!(
+        /// Whether `field` of the table at `path` is a secret (`secret` in its definition: a key,
+        /// a passphrase, a password), which only those allowed to see it get, and which the
+        /// generator's masked copy of a script leaves out.
+        pub fn is_secret(path: &[u8], field: &[u8]) -> bool {
+            matches!((path, field), #(#secret_fields)|*)
         }
     ));
 

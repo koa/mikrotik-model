@@ -7,7 +7,12 @@ use std::fmt::Write;
 pub struct Generator<'a, W: Write> {
     target: &'a mut W,
     current_path: Option<&'static [u8]>,
+    /// writes [`MASKED`] for the value of every secret field (`crate::model::is_secret`)
+    masked: bool,
 }
+
+/// What a masked script has for a secret's value: a copy for a log, never run.
+pub const MASKED: &str = "<secret>";
 
 impl<'a, W: Write> CreateHandler<()> for &mut Generator<'a, W> {
     fn handle_creatable<T: Creatable>(self, value: &T) {
@@ -20,6 +25,15 @@ impl<'a, W: Write> Generator<'a, W> {
         Self {
             target,
             current_path: None,
+            masked: false,
+        }
+    }
+    /// A generator writing [`MASKED`] for the value of every secret field: a copy of the
+    /// script for a log, which never runs.
+    pub fn masked(target: &'a mut W) -> Self {
+        Self {
+            masked: true,
+            ..Self::new(target)
         }
     }
     pub fn append_mutation(&mut self, mutation: &ResourceMutation) -> std::fmt::Result {
@@ -125,6 +139,13 @@ impl<'a, W: Write> Generator<'a, W> {
             return write!(self.target, "{}", decode_latin1(kv.key));
         }
         write!(self.target, "{}=", decode_latin1(kv.key))?;
+        if self.masked
+            && self
+                .current_path
+                .is_some_and(|path| crate::model::is_secret(path, kv.key))
+        {
+            return self.target.write_str(MASKED);
+        }
         if !kv.value.is_empty()
             && kv.value.iter().copied().all(|ch| {
                 ch.is_ascii_alphanumeric() || ch == b'_' || ch == b'-' || ch == b',' || ch == b'*'
@@ -270,5 +291,56 @@ mod test {
             "/interface/bridge/port\nremove [find interface=ether1 comment=\"a b\" dynamic!=yes]\n\
              # order not restored\n"
         );
+    }
+
+    /// The masked copy has `<secret>` for a secret's value (an OSPF key), every other value as
+    /// the script has it; a field of the same name in another table is none.
+    #[test]
+    fn a_masked_script_hides_the_secrets_only() {
+        use crate::resource::{ResourceMutation, ResourceMutationOperation};
+        let field = |key: &'static [u8], value: &'static [u8]| KeyValuePair {
+            key,
+            value: Cow::Borrowed(value),
+        };
+        let mutation = ResourceMutation {
+            resource: b"routing/ospf/interface-template",
+            operation: ResourceMutationOperation::Add,
+            fields: Box::new([
+                field(b"auth", b"sha256"),
+                field(b"auth-key", b"0123abcd"),
+                field(b"comment", b"a b"),
+            ]),
+            before: Box::new([]),
+            depends: Box::new([]),
+            provides: Box::new([]),
+            ordering: Default::default(),
+        };
+        let script = |masked: bool| {
+            let mut script = String::new();
+            let mut generator = if masked {
+                Generator::masked(&mut script)
+            } else {
+                Generator::new(&mut script)
+            };
+            generator.append_mutation(&mutation).unwrap();
+            script
+        };
+        assert_eq!(
+            script(false),
+            "/routing/ospf/interface-template\nadd auth=sha256 auth-key=0123abcd comment=\"a b\" \n"
+        );
+        assert_eq!(
+            script(true),
+            "/routing/ospf/interface-template\nadd auth=sha256 auth-key=<secret> comment=\"a b\" \n"
+        );
+        assert!(crate::model::is_secret(
+            b"interface/wifi/security",
+            b"passphrase"
+        ));
+        assert!(!crate::model::is_secret(b"interface/wifi", b"name"));
+        assert!(!crate::model::is_secret(
+            b"routing/ospf/instance",
+            b"auth-key"
+        ));
     }
 }

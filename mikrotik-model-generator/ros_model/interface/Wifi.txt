@@ -88,7 +88,7 @@ security.eap-accounting: unset; o;bool
 security.eap-anonymous-identity: unset; o
 security.eap-certificate-mode: unset; o;WifiSecurityEapCertificateMode;
 security.eap-methods: unset; o;WifiSecurityEapMode;
-security.eap-password: unset; o
+security.eap-password: secret; unset; o
 security.eap-tls-certificate: unset; o
 security.eap-username: unset; o
 security.encryption: unset; o
@@ -105,7 +105,7 @@ security.management-encryption: unset; o;WifiSecurityManagementEncryption;
 security.management-protection: unset; o;WifiSecurityManagementProtection;
 security.multi-passphrase-group: unset; o
 security.owe-transition-interface: unset; o;auto;
-security.passphrase: unset; o
+security.passphrase: secret; unset; o
 security.sae-anti-clogging-threshold: unset; o;disabled;
 security.sae-max-failure-rate: unset; o;disabled;
 security.sae-pwe: unset; o;WifiSecuritySaePwe;
@@ -145,7 +145,7 @@ interface: o; none; ref=>interface;
 mac-address: o;MacAddress
 mac-address-mask: o;MacAddress
 multi-passphrase-group: o
-passphrase: o
+passphrase: secret; o
 radius-accounting: o; bool
 signal-range: o; range-dot; i8
 ssid-regexp: o
@@ -282,7 +282,7 @@ security.eap-accounting: unset; o; bool
 security.eap-anonymous-identity: unset; o
 security.eap-certificate-mode: unset; o; WifiSecurityEapCertificateMode;
 security.eap-methods: mu; WifiSecurityEapMode;
-security.eap-password: unset; o
+security.eap-password: secret; unset; o
 security.eap-tls-certificate: unset; o
 security.eap-username: unset; o
 security.encryption: o;mu;WifiSecurityGroupEncryption
@@ -299,7 +299,7 @@ security.management-encryption: unset; o; WifiSecurityManagementEncryption;
 security.management-protection: unset; o; WifiSecurityManagementProtection;
 security.multi-passphrase-group: unset; o
 security.owe-transition-interface: unset; o; auto;
-security.passphrase: unset; o
+security.passphrase: secret; unset; o
 security.sae-anti-clogging-threshold: unset; o; disabled; u16
 security.sae-max-failure-rate: unset; o; disabled; u16
 security.sae-pwe: unset; o; WifiSecuritySaePwe;
@@ -440,7 +440,7 @@ eap-accounting: o;bool
 eap-anonymous-identity: o
 eap-certificate-mode:o; WifiSecurityEapCertificateMode;
 eap-methods: o;mu;WifiSecurityEapMode;
-eap-password: o
+eap-password: secret; o
 eap-tls-certificate: o; ref=>tls-certificate
 eap-username: o
 encryption: o;mu;WifiSecurityGroupEncryption
@@ -458,7 +458,7 @@ management-protection: o; WifiSecurityManagementProtection;
 multi-passphrase-group: o
 name: ref=wifi-security
 owe-transition-interface: o; auto; ref=>interface
-passphrase: o
+passphrase: secret; o
 sae-anti-clogging-threshold: o; disabled; u16
 sae-max-failure-rate: o; disabled; u16
 sae-pwe: o; WifiSecuritySaePwe;
@@ -471,7 +471,7 @@ disabled: bool
 expires: u8
 group: ref=wifi-multi-passphrase
 isolation: bool
-passphrase: 
+passphrase: secret
 vlan-id: u16
 about: ro; o
 expired: ro; 

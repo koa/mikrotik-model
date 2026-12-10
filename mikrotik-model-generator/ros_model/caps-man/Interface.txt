@@ -64,7 +64,7 @@ security.eap-radius-accounting: o; bool
 security.encryption: mu; CapsEncryption
 security.group-encryption:  o; CapsEncryption;
 security.group-key-update: o; Duration
-security.passphrase: o
+security.passphrase: secret; o
 security.tls-certificate: o; none;
 security.tls-mode: o; WifiSecurityEapCertificateMode;
 current-rate-set: ro; o

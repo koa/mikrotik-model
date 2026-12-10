@@ -9,7 +9,7 @@ auth-method: enum=none,password
 
 /ip/socks/users:can-add;
 name: id
-password
+password: secret
 only-one: bool
 disabled: bool
 

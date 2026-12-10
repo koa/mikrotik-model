@@ -5,7 +5,7 @@ comment: o
 disabled: bool
 mode: o; enum=ap-bridge, bridge, sniff, station-bridge
 ssid: o
-password: o
+password: secret; o
 frequency: o; auto; u32
 region: o; enum=asia, australia, canada, china, eu, japan, no-region-set, usa
 put-stations-in-bridge: o; ref=>interface

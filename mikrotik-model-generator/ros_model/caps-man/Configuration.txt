@@ -54,7 +54,7 @@ security.eap-radius-accounting: unset; bool; o
 security.encryption: mu; CapsEncryption
 security.group-encryption: unset; o; CapsEncryption;
 security.group-key-update: o; Duration
-security.passphrase: unset; o
+security.passphrase: secret; unset; o
 security.tls-certificate: none; o
 security.tls-mode: WifiSecurityEapCertificateMode; o
 ssid: o

@@ -9,7 +9,7 @@ disabled: o; bool
 interface: o; none; ref=>interface;
 mac-address: o; MacAddress
 mac-address-mask: o; MacAddress
-private-passphrase: o
+private-passphrase: secret; o
 radius-accounting: o; bool
 signal-range: i; range-dot; i8
 ssid-regexp:  o

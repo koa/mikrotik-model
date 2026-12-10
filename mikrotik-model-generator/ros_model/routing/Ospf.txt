@@ -76,7 +76,7 @@ about: o; ro
 area: id; ref=>ospf-area
 auth: o; unset; enum= md5, sha1, sha256, sha384, sha512, simple;
 auth-id: o; unset; u8
-auth-key: o
+auth-key: secret; o
 comment: o
 cost: u16; default=1
 dead-interval: Duration; default=40s

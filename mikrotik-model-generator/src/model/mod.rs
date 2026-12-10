@@ -729,6 +729,13 @@ impl Entity {
 
     /// Whether its dynamic entries are left out when reading it ([`Self::dynamic_filter`]): not
     /// where the key is hardware (`id=` in the header), whose entries are read even when dynamic.
+    /// The names of its secret fields (`secret`).
+    pub fn secret_fields(&self) -> impl Iterator<Item = &str> {
+        self.fields
+            .iter()
+            .filter(|field| field.is_secret)
+            .map(|field| field.name.as_ref())
+    }
     pub fn finds_static_only(&self) -> bool {
         let has_dynamic = self.fields.iter().any(|f| {
             f.name.as_ref() == "dynamic"
@@ -2085,6 +2092,9 @@ pub struct Field {
     /// RouterOS takes it in an `add` but doesn't act on it: it goes in a `set` of the new
     /// entry right after (`ResourceMutationOperation::AddThenSet`); only in a table with a key
     pub after_add: bool,
+    /// a secret (a key, a passphrase, a password): only those allowed to see it get its value
+    /// (`crate::model::is_secret`, the generator's masked copy of a script)
+    pub is_secret: bool,
     pub default: Option<Box<str>>,
     pub monitor: MonitorVariant,
 }
@@ -2146,6 +2156,7 @@ impl Field {
                         "unique" => field.is_unique = true,
                         "blocks-removal" => field.blocks_removal = true,
                         "after-add" => field.after_add = true,
+                        "secret" => field.is_secret = true,
                         "monitor" => field.monitor = MonitorVariant::Enabled,
                         "monitor-only" => field.monitor = MonitorVariant::Exclusive,
                         name => {
@@ -2228,6 +2239,9 @@ impl Field {
         }
         if self.after_add {
             write!(writer, "after-add; ")?;
+        }
+        if self.is_secret {
+            write!(writer, "secret; ")?;
         }
         if self.has_auto {
             write!(writer, "auto; ")?;

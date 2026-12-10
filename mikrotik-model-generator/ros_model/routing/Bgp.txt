@@ -67,7 +67,7 @@ remote.port: o; u32; default=179
 remote.ttl: o; u8
 routing-table: ref=>routing-table;
 save-to: o
-tcp-md5-key: o
+tcp-md5-key: secret; o
 templates: mu; ref=>bgp-template;
 use-bfd: bool
 vrf: o

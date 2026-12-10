@@ -2,7 +2,7 @@
 /system/script:can-add;id=name
 .id: ro; Id
 name: id
-source: o
+source: secret; o
 policy: o
 dont-require-permissions: o; bool
 comment: o

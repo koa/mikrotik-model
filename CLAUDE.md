@@ -62,7 +62,7 @@ firewall's `connection`, `mangle`, `nat` and `raw` were such raw drafts (every f
 text match fields as enums) and went; one needed again is modeled then, against a device.
 
 Adding a new RouterOS config path is normally just a new `.txt` file in `ros_model/`, following
-the existing DSL (`id`/`ref=X`, `ref=>X`, `o`, `ro`, `mu`, `ordered`, `k`, `unset`, `empty`, `unique`, `blocks-removal`, `after-add`,
+the existing DSL (`id`/`ref=X`, `ref=>X`, `o`, `ro`, `mu`, `ordered`, `k`, `unset`, `empty`, `unique`, `blocks-removal`, `after-add`, `secret`,
 `enum=...`, scalar types) — no
 generator source changes needed for a simple addition. A path whose menu has another shape on
 other boards gets a second definition with a type name of its own in the header (`as=<path>`):
@@ -84,6 +84,11 @@ A field RouterOS accepts but never reports in some state (a bridge without vlan 
 bridge is `k`: without vlan filtering it has no effect, and whether it is reported then depends
 on the version (7.20.8 reports `false`, 7.24.5 nothing), so neither a value nor a clearing `None`
 works there.
+
+`secret` marks a key, passphrase or password (an OSPF `auth-key`, a WLAN `passphrase`, the
+`source` of a script, which carries the apply's keys): `model::is_secret(path, field)` tells
+it, and `Generator::masked` writes `<secret>` for its value, a copy of a script for a log that
+never runs. Nothing else changes for such a field; who may see its value is the user's call.
 
 `empty` (only with `o; mu`) decodes a reported `field=""` as an empty set instead of `None`,
 where RouterOS tells the two apart: an OSPF interface template's `networks=""` matches no

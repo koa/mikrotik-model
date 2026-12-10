@@ -52,7 +52,7 @@ security.eap-radius-accounting: bool; o
 security.encryption: o
 security.group-encryption: enum= aes-ccm, tkip; o
 security.group-key-update: o
-security.passphrase: o
+security.passphrase: secret; o
 security.tls-certificate: none; o
 security.tls-mode: WifiSecurityEapCertificateMode; o
 inactive: ro; bool
