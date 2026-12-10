@@ -39,7 +39,10 @@ by `name` and written through their mutations (`Creatable::calculate_create`,
 `/system/device-mode`, `/partitions`, `/ip/neighbor`, `/user/active`, `/user/ssh-keys`,
 `/routing/ospf/lsa`, `/routing/ospf/interface`, `/system/health` and `/interface/bridge/host` are read only, every field
 but the ones always there optional; so are the tables of the VPN inventory (netbox-provisioner's
-C22, `src/model/test/vpn.rs`, CHR 7.24.6): WireGuard and its peers, GRE, GRE6, IPIP, EoIP, the
+C22, `src/model/test/vpn.rs`, CHR 7.24.6): WireGuard and its peers (read whole as
+`interface/wireguard-seen`, `InterfaceWireguardSeen*`, beside the definitions the provisioner
+writes, `/interface/wireguard` by `name` and its peers by id; a path read under two type names
+counts once in `finds_static_only` and `is_secret`), GRE, GRE6, IPIP, EoIP, the
 OpenVPN client, server and bindings, IPsec's profiles, proposals, peers, identities and
 policies, and `/routing/bgp/session`; `/ipv6/route` takes a static route (`dst-address`,
 `gateway`, `comment`), the rest is read only. A `/file` entry's

@@ -1,6 +1,7 @@
-# WireGuard (C22), read for the VPN inventory only; the fields as a CHR 7.24.6 reports them
-# (`client-*` from 7.15 on, so optional like everything not always there)
-/interface/wireguard
+# WireGuard (C22). Read whole for the VPN inventory (`as=…-seen`, every field optional, as a
+# CHR 7.24.6 reports them; `client-*` from 7.15 on), and written for the tunnels NetBox has
+# (the definitions at the end).
+/interface/wireguard:as=interface/wireguard-seen
 .id: ro; Id; id
 name: ro
 comment: o; ro
@@ -11,7 +12,7 @@ private-key: o; ro; secret
 public-key: o; ro
 running: o; ro; bool
 
-/interface/wireguard/peers
+/interface/wireguard/peers:as=interface/wireguard-seen/peers
 .id: ro; Id; id
 interface: ro
 name: o; ro
@@ -27,6 +28,45 @@ endpoint-port: o; ro; u16
 current-endpoint-address: o; ro
 current-endpoint-port: o; ro; u16
 persistent-keepalive: o; ro; Duration
+last-handshake: o; ro; Duration
+responder: o; ro; bool
+rx: o; ro; u64
+tx: o; ro; u64
+client-address: o; ro
+client-allowed-address: o; ro
+client-dns: o; ro
+client-endpoint: o; ro
+client-keepalive: o; ro
+client-listen-port: o; ro
+
+# what the provisioner writes: an interface per tunnel end, a peer per interface
+/interface/wireguard:can-add
+.id: ro
+comment: o
+disabled: bool
+listen-port: u16
+mtu: u16
+name: id; ref=interface
+private-key: secret
+public-key: ro
+running: ro; bool
+
+/interface/wireguard/peers:can-add
+.id: ro; id; Id
+allowed-address: mu; IpNet
+comment: o
+disabled: bool
+dynamic: ro; o; bool
+endpoint-address: o
+endpoint-port: o; u16
+interface: ref=>interface
+name: ro; o
+persistent-keepalive: o; Duration
+preshared-key: o; secret
+public-key:
+private-key: o; ro; secret
+current-endpoint-address: o; ro
+current-endpoint-port: o; ro; u16
 last-handshake: o; ro; Duration
 responder: o; ro; bool
 rx: o; ro; u64

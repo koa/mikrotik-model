@@ -297,6 +297,8 @@ pub fn generator() -> syn::File {
     ));
 
     static_only_paths.sort();
+    // a path read under two type names (`as=`) once
+    static_only_paths.dedup();
     let static_only_paths = static_only_paths
         .iter()
         .map(|path| syn::LitByteStr::new(path.as_bytes(), proc_macro2::Span::call_site()));

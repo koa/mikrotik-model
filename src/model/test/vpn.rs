@@ -8,12 +8,12 @@ use crate::model::{
     InterfaceGreState, InterfaceGreStateBuilder, InterfaceIpipState, InterfaceIpipStateBuilder,
     InterfaceOvpnClientState, InterfaceOvpnClientStateBuilder, InterfaceOvpnServerServerState,
     InterfaceOvpnServerServerStateBuilder, InterfaceOvpnServerState,
-    InterfaceOvpnServerStateBuilder, InterfaceWireguardPeersState,
-    InterfaceWireguardPeersStateBuilder, InterfaceWireguardState, InterfaceWireguardStateBuilder,
-    IpIpsecIdentityState, IpIpsecIdentityStateBuilder, IpIpsecPeerState, IpIpsecPeerStateBuilder,
-    IpIpsecPolicyState, IpIpsecPolicyStateBuilder, IpIpsecProfileState, IpIpsecProfileStateBuilder,
-    IpIpsecProposalState, IpIpsecProposalStateBuilder, RoutingBgpSessionState,
-    RoutingBgpSessionStateBuilder,
+    InterfaceOvpnServerStateBuilder, InterfaceWireguardSeenPeersState,
+    InterfaceWireguardSeenPeersStateBuilder, InterfaceWireguardSeenState,
+    InterfaceWireguardSeenStateBuilder, IpIpsecIdentityState, IpIpsecIdentityStateBuilder,
+    IpIpsecPeerState, IpIpsecPeerStateBuilder, IpIpsecPolicyState, IpIpsecPolicyStateBuilder,
+    IpIpsecProfileState, IpIpsecProfileStateBuilder, IpIpsecProposalState,
+    IpIpsecProposalStateBuilder, RoutingBgpSessionState, RoutingBgpSessionStateBuilder,
 };
 use crate::resource::{DeserializeRosBuilder, DeserializeRosResource};
 
@@ -39,7 +39,7 @@ where
 
 #[test]
 fn decodes_a_wireguard_interface() {
-    let _: InterfaceWireguardState = build::<InterfaceWireguardStateBuilder, _>(&[
+    let _: InterfaceWireguardSeenState = build::<InterfaceWireguardSeenStateBuilder, _>(&[
         (b".id", b"*3"),
         (b"comment", b"a"),
         (b"disabled", b"false"),
@@ -60,58 +60,60 @@ fn decodes_a_wireguard_interface() {
 
 #[test]
 fn decodes_a_wireguard_peer_with_a_name_as_endpoint() {
-    let _: InterfaceWireguardPeersState = build::<InterfaceWireguardPeersStateBuilder, _>(&[
-        (b".id", b"*1"),
-        (b"allowed-address", b"0.0.0.0/0,::/0"),
-        (b"client-allowed-address", b""),
-        (b"client-endpoint", b""),
-        (b"comment", b"peer"),
-        (b"current-endpoint-address", b""),
-        (b"current-endpoint-port", b"0"),
-        (b"disabled", b"false"),
-        (b"dynamic", b"false"),
-        (b"endpoint-address", b"hub.example.com"),
-        (b"endpoint-port", b"13231"),
-        (b"interface", b"wg-a"),
-        (b"name", b"peer1"),
-        (b"persistent-keepalive", b"25s"),
-        (
-            b"preshared-key",
-            b"cHJlc2hhcmVkLWtleS1vZi1hLXRlc3Qtbm90LXVzZWQ=",
-        ),
-        (
-            b"private-key",
-            b"cHJpdmF0ZS1rZXktb2YtYS10ZXN0LW5vdC11c2VkLTA=",
-        ),
-        (
-            b"public-key",
-            b"Z0+M7wJw7fH3JjZy6Fqvz1Pmr2Vm8Ue0w1kY3Gq3xHc=",
-        ),
-        (b"rx", b"0"),
-        (b"tx", b"0"),
-    ]);
+    let _: InterfaceWireguardSeenPeersState =
+        build::<InterfaceWireguardSeenPeersStateBuilder, _>(&[
+            (b".id", b"*1"),
+            (b"allowed-address", b"0.0.0.0/0,::/0"),
+            (b"client-allowed-address", b""),
+            (b"client-endpoint", b""),
+            (b"comment", b"peer"),
+            (b"current-endpoint-address", b""),
+            (b"current-endpoint-port", b"0"),
+            (b"disabled", b"false"),
+            (b"dynamic", b"false"),
+            (b"endpoint-address", b"hub.example.com"),
+            (b"endpoint-port", b"13231"),
+            (b"interface", b"wg-a"),
+            (b"name", b"peer1"),
+            (b"persistent-keepalive", b"25s"),
+            (
+                b"preshared-key",
+                b"cHJlc2hhcmVkLWtleS1vZi1hLXRlc3Qtbm90LXVzZWQ=",
+            ),
+            (
+                b"private-key",
+                b"cHJpdmF0ZS1rZXktb2YtYS10ZXN0LW5vdC11c2VkLTA=",
+            ),
+            (
+                b"public-key",
+                b"Z0+M7wJw7fH3JjZy6Fqvz1Pmr2Vm8Ue0w1kY3Gq3xHc=",
+            ),
+            (b"rx", b"0"),
+            (b"tx", b"0"),
+        ]);
 }
 
 #[test]
 fn decodes_a_wireguard_peer_after_its_handshake() {
-    let _: InterfaceWireguardPeersState = build::<InterfaceWireguardPeersStateBuilder, _>(&[
-        (b".id", b"*1"),
-        (b"allowed-address", b"0.0.0.0/0,::/0"),
-        (b"client-allowed-address", b""),
-        (b"client-endpoint", b""),
-        (b"current-endpoint-address", b"192.0.2.1"),
-        (b"current-endpoint-port", b"13231"),
-        (b"disabled", b"false"),
-        (b"dynamic", b"false"),
-        (b"endpoint-address", b"hub.test"),
-        (b"endpoint-port", b"13231"),
-        (b"interface", b"wg-hub"),
-        (b"last-handshake", b"31s"),
-        (b"name", b"peer1"),
-        (b"persistent-keepalive", b"5s"),
-        (b"rx", b"2716"),
-        (b"tx", b"2788"),
-    ]);
+    let _: InterfaceWireguardSeenPeersState =
+        build::<InterfaceWireguardSeenPeersStateBuilder, _>(&[
+            (b".id", b"*1"),
+            (b"allowed-address", b"0.0.0.0/0,::/0"),
+            (b"client-allowed-address", b""),
+            (b"client-endpoint", b""),
+            (b"current-endpoint-address", b"192.0.2.1"),
+            (b"current-endpoint-port", b"13231"),
+            (b"disabled", b"false"),
+            (b"dynamic", b"false"),
+            (b"endpoint-address", b"hub.test"),
+            (b"endpoint-port", b"13231"),
+            (b"interface", b"wg-hub"),
+            (b"last-handshake", b"31s"),
+            (b"name", b"peer1"),
+            (b"persistent-keepalive", b"5s"),
+            (b"rx", b"2716"),
+            (b"tx", b"2788"),
+        ]);
 }
 
 #[test]
@@ -461,4 +463,38 @@ fn decodes_a_bgp_session_announcing() {
         (b"remote.messages", b"1"),
         (b"uptime", b"19s210ms"),
     ]);
+}
+
+/// The written fields of the rows above, as the provisioner diffs them (the read-only ones go
+/// to the `State` of each).
+#[test]
+fn decodes_the_written_wireguard_tables() {
+    let interface: crate::model::InterfaceWireguardByName =
+        build::<crate::model::InterfaceWireguardByNameBuilder, _>(&[
+            (b"comment", b"a"),
+            (b"disabled", b"false"),
+            (b"listen-port", b"13231"),
+            (b"mtu", b"1420"),
+            (b"name", b"wg-a"),
+            (
+                b"private-key",
+                b"cHJpdmF0ZS1rZXktb2YtYS10ZXN0LW5vdC11c2VkLTA=",
+            ),
+        ]);
+    assert_eq!(interface.0.listen_port, 13231);
+    let peer: crate::model::InterfaceWireguardPeersById =
+        build::<crate::model::InterfaceWireguardPeersByIdBuilder, _>(&[
+            (b".id", b"*1"),
+            (b"allowed-address", b"0.0.0.0/0,::/0"),
+            (b"disabled", b"false"),
+            (b"endpoint-address", b"hub.test"),
+            (b"endpoint-port", b"13231"),
+            (b"interface", b"wg-hub"),
+            (b"persistent-keepalive", b"5s"),
+            (
+                b"public-key",
+                b"Z0+M7wJw7fH3JjZy6Fqvz1Pmr2Vm8Ue0w1kY3Gq3xHc=",
+            ),
+        ]);
+    assert_eq!(peer.data.allowed_address.len(), 2);
 }
