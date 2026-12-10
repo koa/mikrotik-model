@@ -1,0 +1,84 @@
+# IPsec (C22), read for the VPN inventory only; the fields as a CHR 7.24.6 reports them, with
+# the entries a GRE tunnel's `ipsec-secret` makes (dynamic, named after it)
+/ip/ipsec/profile
+.id: ro; Id; id
+name: ro
+default: o; ro; bool
+dh-group: o; ro
+dpd-interval: o; ro
+dpd-maximum-failures: o; ro
+enc-algorithm: o; ro
+hash-algorithm: o; ro
+lifetime: o; ro
+nat-traversal: o; ro; bool
+ppk: o; ro
+proposal-check: o; ro
+
+/ip/ipsec/proposal
+.id: ro; Id; id
+name: ro
+comment: o; ro
+default: o; ro; bool
+disabled: o; ro; bool
+auth-algorithms: o; ro
+enc-algorithms: o; ro
+lifetime: o; ro
+pfs-group: o; ro
+
+/ip/ipsec/peer
+.id: ro; Id; id
+name: ro
+comment: o; ro
+disabled: o; ro; bool
+dynamic: o; ro; bool
+address: o; ro
+local-address: o; ro
+port: o; ro; u16
+profile: o; ro
+exchange-mode: o; ro
+passive: o; ro; bool
+responder: o; ro; bool
+send-initial-contact: o; ro; bool
+ppk-secret: o; ro; secret
+
+/ip/ipsec/identity
+.id: ro; Id; id
+peer: o; ro
+.about: o; ro
+comment: o; ro
+disabled: o; ro; bool
+dynamic: o; ro; bool
+auth-method: o; ro
+secret: o; ro; secret
+certificate: o; ro
+remote-certificate: o; ro
+generate-policy: o; ro
+mode-config: o; ro
+my-id: o; ro
+remote-id: o; ro
+
+/ip/ipsec/policy
+.id: ro; Id; id
+peer: o; ro
+comment: o; ro
+default: o; ro; bool
+disabled: o; ro; bool
+dynamic: o; ro; bool
+invalid: o; ro; bool
+template: o; ro; bool
+group: o; ro
+action: o; ro
+level: o; ro
+tunnel: o; ro; bool
+protocol: o; ro
+src-address: o; ro
+src-port: o; ro
+dst-address: o; ro
+dst-port: o; ro
+proposal: o; ro
+ipsec-protocols: o; ro
+sa-src-address: o; ro
+sa-dst-address: o; ro
+active: o; ro; bool
+ph2-count: o; ro; u32
+ph2-state: o; ro

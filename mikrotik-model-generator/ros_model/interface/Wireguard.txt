@@ -1,0 +1,39 @@
+# WireGuard (C22), read for the VPN inventory only; the fields as a CHR 7.24.6 reports them
+# (`client-*` from 7.15 on, so optional like everything not always there)
+/interface/wireguard
+.id: ro; Id; id
+name: ro
+comment: o; ro
+disabled: o; ro; bool
+listen-port: o; ro; u16
+mtu: o; ro; u16
+private-key: o; ro; secret
+public-key: o; ro
+running: o; ro; bool
+
+/interface/wireguard/peers
+.id: ro; Id; id
+interface: ro
+name: o; ro
+comment: o; ro
+disabled: o; ro; bool
+dynamic: o; ro; bool
+public-key: o; ro
+private-key: o; ro; secret
+preshared-key: o; ro; secret
+allowed-address: o; ro
+endpoint-address: o; ro
+endpoint-port: o; ro; u16
+current-endpoint-address: o; ro
+current-endpoint-port: o; ro; u16
+persistent-keepalive: o; ro; Duration
+last-handshake: o; ro; Duration
+responder: o; ro; bool
+rx: o; ro; u64
+tx: o; ro; u64
+client-address: o; ro
+client-allowed-address: o; ro
+client-dns: o; ro
+client-endpoint: o; ro
+client-keepalive: o; ro
+client-listen-port: o; ro

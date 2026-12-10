@@ -75,3 +75,44 @@ about: ro; o
 dynamic: ro;
 inactive: ro;
 local.default-address: ro;
+
+# the sessions a connection made (C22's inventory), read only; as a CHR 7.24.6 reports an
+# established eBGP one
+/routing/bgp/session
+.id: ro; Id; id
+name: ro
+instance: o; ro
+established: o; ro; bool
+ebgp: o; ro
+ibgp: o; ro
+uptime: o; ro
+last-started: o; ro
+last-stopped: o; ro
+hold-time: o; ro
+keepalive-time: o; ro
+prefix-count: o; ro; u32
+input.procid: o; ro
+output.procid: o; ro
+output.network: o; ro
+input.filter: o; ro
+output.filter-chain: o; ro
+local.address: o; ro
+local.afi: o; ro
+local.as: o; ro; u32
+local.bytes: o; ro; u64
+local.capabilities: o; ro
+local.cluster-id: o; ro
+local.eor: o; ro
+local.id: o; ro
+local.messages: o; ro; u64
+local.role: o; ro
+remote.address: o; ro
+remote.afi: o; ro
+remote.as: o; ro; u32
+remote.bytes: o; ro; u64
+remote.capabilities: o; ro
+remote.eor: o; ro
+remote.id: o; ro
+remote.messages: o; ro; u64
+remote.hold-time: o; ro
+remote.refused-cap-opt: o; ro

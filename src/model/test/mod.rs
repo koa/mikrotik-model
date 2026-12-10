@@ -17,6 +17,7 @@ mod service;
 mod shared_enums;
 mod socks;
 mod switch;
+mod vpn;
 mod watchdog;
 mod wifi;
 mod wireless;

@@ -1,0 +1,142 @@
+# GRE, IPIP, EoIP and OpenVPN (C22), read for the VPN inventory only; the fields as a CHR
+# 7.24.6 reports them, optional where not always there
+/interface/gre
+.id: ro; Id; id
+name: ro
+comment: o; ro
+disabled: o; ro; bool
+local-address: o; ro
+remote-address: o; ro
+ipsec-secret: o; ro; secret
+keepalive: o; ro
+mtu: o; ro
+actual-mtu: o; ro; u16
+allow-fast-path: o; ro; bool
+clamp-tcp-mss: o; ro; bool
+dont-fragment: o; ro
+dscp: o; ro
+running: o; ro; bool
+
+/interface/gre6
+.id: ro; Id; id
+name: ro
+comment: o; ro
+disabled: o; ro; bool
+local-address: o; ro
+remote-address: o; ro
+ipsec-secret: o; ro; secret
+keepalive: o; ro
+mtu: o; ro
+actual-mtu: o; ro; u16
+clamp-tcp-mss: o; ro; bool
+dont-fragment: o; ro
+dscp: o; ro
+running: o; ro; bool
+
+/interface/ipip
+.id: ro; Id; id
+name: ro
+comment: o; ro
+disabled: o; ro; bool
+local-address: o; ro
+remote-address: o; ro
+ipsec-secret: o; ro; secret
+keepalive: o; ro
+mtu: o; ro
+actual-mtu: o; ro; u16
+allow-fast-path: o; ro; bool
+clamp-tcp-mss: o; ro; bool
+dont-fragment: o; ro
+dscp: o; ro
+running: o; ro; bool
+
+/interface/eoip
+.id: ro; Id; id
+name: ro
+comment: o; ro
+disabled: o; ro; bool
+local-address: o; ro
+remote-address: o; ro
+tunnel-id: o; ro; u32
+ipsec-secret: o; ro; secret
+keepalive: o; ro
+mtu: o; ro
+actual-mtu: o; ro; u16
+l2mtu: o; ro; u16
+mac-address: o; ro
+arp: o; ro
+arp-timeout: o; ro
+allow-fast-path: o; ro; bool
+clamp-tcp-mss: o; ro; bool
+dont-fragment: o; ro
+dscp: o; ro
+loop-protect: o; ro
+loop-protect-disable-time: o; ro
+loop-protect-send-interval: o; ro
+loop-protect-status: o; ro
+running: o; ro; bool
+
+/interface/ovpn-client
+.id: ro; Id; id
+name: ro
+comment: o; ro
+disabled: o; ro; bool
+connect-to: o; ro
+port: o; ro; u16
+protocol: o; ro
+mode: o; ro
+user: o; ro
+password: o; ro; secret
+profile: o; ro
+certificate: o; ro
+verify-server-certificate: o; ro; bool
+auth: o; ro
+cipher: o; ro
+tls-version: o; ro
+hw-crypto: o; ro; bool
+add-default-route: o; ro; bool
+route-nopull: o; ro; bool
+use-peer-dns: o; ro
+max-mtu: o; ro; u16
+mac-address: o; ro
+running: o; ro; bool
+
+# a client's interface by name on the server (the dynamic `ovpn-in` ones are in /interface)
+/interface/ovpn-server
+.id: ro; Id; id
+name: ro
+user: o; ro
+comment: o; ro
+disabled: o; ro; bool
+client-address: o; ro
+running: o; ro; bool
+
+# the servers, a list since 7.17 (one entry, `is-single`, before)
+/interface/ovpn-server/server
+.id: o; ro; Id; id
+name: o; ro
+comment: o; ro
+disabled: o; ro; bool
+inactive: o; ro; bool
+port: o; ro; u16
+protocol: o; ro
+mode: o; ro
+certificate: o; ro
+require-client-certificate: o; ro; bool
+auth: o; ro
+cipher: o; ro
+tls-version: o; ro
+default-profile: o; ro
+netmask: o; ro
+max-mtu: o; ro; u16
+keepalive-timeout: o; ro
+reneg-sec: o; ro
+mac-address: o; ro
+push-routes: o; ro
+push-routes-ipv6: o; ro
+redirect-gateway: o; ro
+enable-tun-ipv6: o; ro; bool
+ipv6-prefix-len: o; ro
+tun-server-ipv6: o; ro
+user-auth-method: o; ro
+vrf: o; ro
