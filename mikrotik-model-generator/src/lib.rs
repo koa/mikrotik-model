@@ -180,7 +180,9 @@ pub fn generator() -> syn::File {
     let mut resource_builder_enum_variants: Punctuated<Variant, Comma> = Punctuated::new();
     let mut resource_init_match: ExprMatch = parse_quote! {match self{}};
     let mut append_field_match: ExprMatch = parse_quote! {match self{}};
-    let mut build_match: ExprMatch = parse_quote! {match self{}};
+    let mut build_match: ExprMatch = parse_quote! {match &self{}};
+    // one method per type behind `build`: see there
+    let mut build_methods: Vec<syn::ImplItemFn> = Vec::new();
     let mut resource2type_match: ExprMatch = parse_quote! {match self{}};
     let mut resource_ref_cloned_type_match: ExprMatch = parse_quote! {match *self{}};
     let mut data_fields = FieldsNamed {
@@ -217,9 +219,21 @@ pub fn generator() -> syn::File {
         append_field_match
             .arms
             .push(parse_quote! {Self::#name(builder)=><#builder_type as resource::DeserializeRosBuilder<#data_type>>::append_field(builder, key, value)});
+        let build_method = syn::Ident::new(
+            &format!("build_{}", field.field_name),
+            proc_macro2::Span::call_site(),
+        );
         build_match
             .arms
-            .push(parse_quote! {Self::#name(builder)=>Resource::#name(<#builder_type as resource::DeserializeRosBuilder<#data_type>>::build(builder)?)});
+            .push(parse_quote! {Self::#name(_)=>Self::#build_method});
+        build_methods.push(parse_quote! {
+            fn #build_method(self) -> Result<Resource, &'static [u8]> {
+                let Self::#name(builder) = self else {
+                    unreachable!("called for its own variant only")
+                };
+                Ok(Resource::#name(<#builder_type as resource::DeserializeRosBuilder<#data_type>>::build(builder)?))
+            }
+        });
         resource2type_match
             .arms
             .push(parse_quote! {Self::#name(_)=>ResourceType::#name});
@@ -290,9 +304,15 @@ pub fn generator() -> syn::File {
             ) -> resource::AppendFieldResult {
                 #append_field_match
             }
+            /// The resource of the fields appended. Each type is built in a method of its own,
+            /// which the `match` only picks: unoptimized, every arm of a `match` keeps its own
+            /// stack slots, and with the building (or only the call with `self` and its result)
+            /// in the arms this function took about 500 KiB of stack, for every row read.
             pub fn build(self) -> Result<Resource, &'static [u8]> {
-                Ok(#build_match)
+                let build: fn(Self) -> Result<Resource, &'static [u8]> = #build_match;
+                build(self)
             }
+            #(#build_methods)*
         }
     ));
 

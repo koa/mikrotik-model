@@ -288,6 +288,13 @@ or adding a `ros_model/*.txt` file does not invalidate cargo's build cache (`inc
 register per-file dependencies on stable Rust), so `cargo check`/`build` can silently keep using
 stale generated code that doesn't reflect the change at all. Don't remove that build script.
 
+Generated dispatch over every resource type stays small on the stack in an unoptimized build:
+there every arm of a `match` keeps its own stack slots, side by side, so a `match` whose arms
+build a resource (or only call with `self` and take the result) costs the sum of all arms.
+`ResourceBuilder::build` took about 500 KiB that way, for every row read, and overflowed the
+2 MiB of a thread in the provisioner's debug build; now its `match` only picks a
+`build_<type>` method as a function pointer and calls it once (2 KiB).
+
 Tests of the generated model go in `src/model/test/`, one file per table or topic, declared in
 its `mod.rs`; not as `*_tests.rs` next to the model.
 
