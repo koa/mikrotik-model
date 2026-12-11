@@ -76,6 +76,11 @@ impl<V: Copy> Copy for ParseRosValueResult<V> {}
 pub trait RosValue: Sized + Debug + 'static {
     fn parse_ros(value: &[u8]) -> ParseRosValueResult<Self>;
     fn encode_ros(&self) -> Cow<'_, [u8]>;
+    /// The name it refers to in a field with `ref=X`/`ref=>X`: its value, unless the value
+    /// is no name ([`IpOrInterface`]'s address).
+    fn referenced(&self) -> Option<Cow<'_, [u8]>> {
+        Some(self.encode_ros())
+    }
 }
 
 impl RosValue for Box<[u8]> {
@@ -1067,6 +1072,15 @@ impl RosValue for IpOrInterface {
             IpOrInterface::Ip(ip) => ip.encode_ros(),
             IpOrInterface::Interface(ifname) => ifname.encode_ros(),
             IpOrInterface::IpWithInterface(ip_net) => ip_net.encode_ros(),
+        }
+    }
+
+    /// An address refers to no interface, `fe80::1%ether1` to `ether1`.
+    fn referenced(&self) -> Option<Cow<'_, [u8]>> {
+        match self {
+            IpOrInterface::Ip(_) => None,
+            IpOrInterface::Interface(ifname) => Some(ifname.encode_ros()),
+            IpOrInterface::IpWithInterface(ip) => Some(Cow::Borrowed(&ip.interface)),
         }
     }
 }

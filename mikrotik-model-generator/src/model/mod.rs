@@ -1166,25 +1166,25 @@ impl Entity {
                     if field.is_optional {
                         parse_quote! {#place.iter()
                         .filter_map(value::HasNone::value)
-                        .map(value::RosValue::encode_ros)
+                        .filter_map(value::RosValue::referenced)
                         .map(|value| (ReferenceType::#name, value))}
                     } else {
                         parse_quote! {#place.value().into_iter()
-                        .map(value::RosValue::encode_ros)
+                        .filter_map(value::RosValue::referenced)
                         .map(|value| (ReferenceType::#name, value))}
                     }
                 } else if field.is_multiple && field.is_optional {
                     // each element of the list, not the whole list as one value
                     parse_quote! {#place.iter().flatten()
-                    .map(value::RosValue::encode_ros)
+                    .filter_map(value::RosValue::referenced)
                     .map(|value| (ReferenceType::#name, value))}
                 } else if field.is_multiple || field.is_optional {
                     parse_quote! {#place.iter()
-                    .map(value::RosValue::encode_ros)
+                    .filter_map(value::RosValue::referenced)
                     .map(|value| (ReferenceType::#name, value))}
                 } else {
                     parse_quote! {Some(#field_access).into_iter()
-                    .map(value::RosValue::encode_ros)
+                    .filter_map(value::RosValue::referenced)
                     .map(|value| (ReferenceType::#name, value))}
                 };
                 if incoming && field.blocks_removal {

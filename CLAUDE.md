@@ -209,7 +209,12 @@ entry, and `!cost` doesn't take them away). Match fields of the firewall (ports,
 addresses, limits) are plain text, not typed: RouterOS reports ranges, lists, negations and
 `value:mode` pairs there (`33434-33534`, `!fe80::/10`, `in,ipsec`, `equal:1`, protocol `139`).
 `ref=X` provides a name, `ref=>X` uses one; a field that names interfaces (`/interface/wireless/cap
-interfaces`) must be `ref=>interface`, or it isn't ordered after the rename it refers to.
+interfaces`) must be `ref=>interface`, or it isn't ordered after the rename it refers to. What a
+value refers to is `RosValue::referenced`, its value unless it is no name: an `IpOrInterface`
+address refers to nothing, `fe80::1%ether1` to `ether1` (a BGP connection's `remote.address`
+waited for an interface named like the address). A routing filter rule provides its `chain`
+(`ref=routing-filter`), as a firewall rule does, so a BGP connection naming the chain comes
+after its rules.
 
 `mu` is a `BTreeSet` (order doesn't count); `mu; ordered` a `Box<[V]>` for lists RouterOS keeps in
 order and where it matters (`dns-server`, `/ip dns servers`, `/ipv6 nd dns`: the first is asked

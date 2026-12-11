@@ -259,3 +259,35 @@ fn decodes_real_filter_rule() {
         ))
     );
 }
+
+/// A connection's addresses refer to no interface, so the sort doesn't wait for one named like
+/// them; one with a zone refers to its interface.
+#[test]
+fn an_address_refers_to_no_interface() {
+    use crate::model::ReferenceType;
+    use crate::resource::RosResource;
+    let connection: RoutingBgpConnection = build::<RoutingBgpConnectionBuilder, _>(&[
+        (b"afi", b"ip"),
+        (b"connect", b"yes"),
+        (b"disabled", b"no"),
+        (b"instance", b"netbox"),
+        (b"listen", b"yes"),
+        (b"local.address", b"10.255.98.0"),
+        (b"local.role", b"ebgp"),
+        (b"multihop", b"no"),
+        (b"name", b"wg-spoke"),
+        (b"remote.address", b"fe80::1%wg-spoke"),
+        (b"routing-table", b"main"),
+        (b"use-bfd", b"no"),
+        (b"dynamic", b"false"),
+        (b"inactive", b"false"),
+        (b"local.default-address", b""),
+    ]);
+    let interfaces = connection
+        .cfg
+        .consumes_reference()
+        .filter(|(kind, _)| *kind == ReferenceType::Interface)
+        .map(|(_, name)| String::from_utf8_lossy(&name).into_owned())
+        .collect::<Vec<_>>();
+    assert_eq!(interfaces, ["wg-spoke"]);
+}

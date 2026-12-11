@@ -1,6 +1,6 @@
 /routing/filter/rule:can-add;
 .id: id;ro;Id
-chain: ref=>routing-filter;
+chain: ref=routing-filter;
 comment: o
 disabled: bool
 rule: o
