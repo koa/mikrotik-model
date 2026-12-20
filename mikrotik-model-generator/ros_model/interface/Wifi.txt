@@ -13,7 +13,7 @@ arp-timeout: o;auto;
 channel: unset; o;ref=wifi-channel
 channel.band: unset; o;WifiChannelBand;
 channel.frequency: mu;u16
-channel.reselect-interval: unset; o;Duration
+channel.reselect-interval: unset; o; range-dot; Duration
 channel.secondary-frequency: unset; o;disabled; u32
 channel.skip-dfs-channels: unset; o;disabled; WifiSkipDfsChannels;
 channel.width: unset; o;WifiChannelWidth;
@@ -221,7 +221,7 @@ chains: mu;u8
 channel: o; unset; ref=>wifi-channel
 channel.band: unset; o;WifiChannelBand;
 channel.frequency: mu;range;u16
-channel.reselect-interval: unset; o;Duration
+channel.reselect-interval: unset; o; range-dot; Duration
 channel.secondary-frequency: unset; o;disabled; u32
 channel.skip-dfs-channels: unset; o;disabled; WifiSkipDfsChannels;
 channel.width: unset; o; WifiChannelWidth;

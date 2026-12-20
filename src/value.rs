@@ -1270,4 +1270,21 @@ mod tests {
             RosValue::parse_ros(b"172.16.1.1-172.16.1.3,172.16.2.1-172.16.2.1,::1-::2");
         println!("parsed: {:?}", parsed);
     }
+    /// `/interface/wifi/configuration` reports `channel.reselect-interval` as a range (ap-aussen).
+    #[test]
+    fn a_range_of_durations_with_dots_parses() {
+        use std::time::Duration;
+        let parsed: ParseRosValueResult<PossibleRangeDot<Duration>> =
+            RosValue::parse_ros(b"1h..5h");
+        let ParseRosValueResult::Value(range) = parsed else {
+            panic!("not parsed");
+        };
+        assert_eq!(
+            range,
+            PossibleRangeDot::Range {
+                start: Duration::from_secs(3600),
+                end: Duration::from_secs(5 * 3600),
+            }
+        );
+    }
 }
