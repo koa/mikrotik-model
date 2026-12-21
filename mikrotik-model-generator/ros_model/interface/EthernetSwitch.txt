@@ -123,10 +123,12 @@ tx-rx-1519-max: o; ro;
 # a Prestera switch (CRS3xx/4xx/5xx/8xx, CCR2116, CCR2216) as RouterOS lists it, by name: `set
 # switch1 …`, beside the CRS1xx's single one above (lab-np2, CRS318-16P-2S+ on 7.24.6, reports
 # `type=Marvell-98DX226S`); L3 hardware offloading routes in the chip, past the firewall
+# `l3-hw-offloading` is there on a Prestera only: a QCA-8337 (hEX, RB750Gr2, RouterOS 7.24.8)
+# lists its switch without it
 /interface/ethernet/switch:id=name;as=interface/ethernet/listed-switch
 .id: ro; Id
 name: ro; id
-l3-hw-offloading: bool
+l3-hw-offloading: o; bool
 qos-hw-offloading: o; bool
 type: o; ro
 mirror-target: o; ro

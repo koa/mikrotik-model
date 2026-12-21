@@ -47,7 +47,7 @@ fn decodes_a_prestera_switch() {
             (b"type", b"Marvell-98DX226S"),
         ]);
     assert_eq!(switch.status.name, b"switch1".as_slice().into());
-    assert!(!switch.cfg.l_3_hw_offloading);
+    assert_eq!(switch.cfg.l_3_hw_offloading, Some(false));
 }
 
 #[test]
@@ -101,4 +101,18 @@ fn decodes_the_l3hw_settings() {
             (b"ipv6-hw", b"false"),
         ]);
     assert!(!settings.cfg.ipv_6_hw);
+}
+
+/// 1og-tv (hEX, RB750Gr2, RouterOS 7.24.8): the switch of a QCA-8337 has no L3 hardware
+/// offloading to report.
+#[test]
+fn decodes_a_switch_without_l3_hw_offloading() {
+    let switch: InterfaceEthernetListedSwitch =
+        build::<InterfaceEthernetListedSwitchBuilder, _>(&[
+            (b".id", b"*0"),
+            (b"name", b"switch1"),
+            (b"type", b"QCA-8337"),
+        ]);
+    assert_eq!(switch.status.name, b"switch1".as_slice().into());
+    assert_eq!(switch.cfg.l_3_hw_offloading, None);
 }

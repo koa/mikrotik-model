@@ -131,6 +131,8 @@ a radio's port has none in the target (RouterOS doesn't report it there), and a 
 one refused `hw=""` (lab-wap, 7.23.8).
 `disabled` of `/ip/address` and `/ip/dhcp-client` is a setting like `/ipv6/address`'s,
 reported always: read only, the diff never saw it, and an address disabled by hand stayed off.
+A listed switch's `l3-hw-offloading` is optional: only a Prestera has it, a QCA-8337 (hEX,
+RB750Gr2, RouterOS 7.24.8) lists its switch without, which failed the whole read.
 `/ipv6/dhcp-client` is keyed by `interface`: RouterOS takes one client per interface ("dhcp-client
 on that interface already exists", CHR 7.24.5). It reports `pool-prefix-length` only once set,
 and `default-route-distance` only with a default route, so both are `o`.
