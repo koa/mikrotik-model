@@ -129,6 +129,8 @@ and `bootp-support` were `o` and stopped an apply on 1og-sw2 with `bootp-lease-t
 default to the values RouterOS hides (`forever`, `static`, CHR 7.24.5). The `hw` of a bridge port is `k`: only
 a radio's port has none in the target (RouterOS doesn't report it there), and a port taken over for
 one refused `hw=""` (lab-wap, 7.23.8).
+`disabled` of `/ip/address` and `/ip/dhcp-client` is a setting like `/ipv6/address`'s,
+reported always: read only, the diff never saw it, and an address disabled by hand stayed off.
 `/ipv6/dhcp-client` is keyed by `interface`: RouterOS takes one client per interface ("dhcp-client
 on that interface already exists", CHR 7.24.5). It reports `pool-prefix-length` only once set,
 and `default-route-distance` only with a default route, so both are `o`.

@@ -705,7 +705,7 @@ fn decodes_a_disabled_dhcp_client() {
         (b"dynamic", b"false"),
         (b"disabled", b"true"),
     ]);
-    assert!(client.status.disabled);
+    assert!(client.cfg.disabled);
     assert_eq!(client.status.invalid, None);
 }
 

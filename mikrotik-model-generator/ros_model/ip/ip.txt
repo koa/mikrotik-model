@@ -4,7 +4,8 @@ address: id; Ipv4Net
 network: ro;Ipv4Addr
 interface: ref=>interface
 actual-interface: ro;ref=>interface
-disabled: ro;bool
+# set by the target: an address disabled by hand stayed so, the diff never saw it
+disabled: bool
 invalid: ro;bool
 dynamic: ro;bool
 slave: ro;bool
@@ -17,7 +18,8 @@ add-default-route: YesNo
 comment:o
 default-route-distance: u8; default=1
 dhcp-options: mu;enum=clientid,clientid_duid,hostname
-disabled: ro;bool
+# set by the target, as the address's
+disabled: bool
 script: o
 use-peer-dns: bool
 use-peer-ntp: bool

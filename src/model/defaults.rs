@@ -426,6 +426,7 @@ impl Default for IpAddressCfg {
         IpAddressCfg {
             address: Default::default(),
             interface: Default::default(),
+            disabled: false,
             comment: None,
         }
     }
