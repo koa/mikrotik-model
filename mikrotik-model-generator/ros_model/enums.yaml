@@ -70,6 +70,9 @@ SystemArchitecture:
   - x86
   - x86_64
   - mmips
+  # a hAP lite (RB941-2nD, 7.24.8), and the RouterOS 6 PowerPC boards
+  - smips
+  - ppc
 OspfNeighborState:
   - Down
   - Attempt

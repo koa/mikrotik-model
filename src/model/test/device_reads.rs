@@ -838,3 +838,19 @@ fn decodes_the_bridge_hosts() {
     ]);
     assert_eq!(remote.remote_ip, Some("192.168.100.3".parse().unwrap()));
 }
+
+/// A hAP lite (RB941-2nD, 7.24.8) reports its architecture as `smips`.
+#[test]
+fn the_architecture_of_a_hap_lite_is_smips() {
+    use crate::model::SystemArchitecture;
+    use crate::value::{ParseRosValueResult, RosValue};
+    for (name, wanted) in [
+        (&b"smips"[..], SystemArchitecture::Smips),
+        (b"ppc", SystemArchitecture::Ppc),
+    ] {
+        let ParseRosValueResult::Value(parsed) = SystemArchitecture::parse_ros(name) else {
+            panic!("{name:?} not parsed");
+        };
+        assert_eq!(parsed, wanted);
+    }
+}
