@@ -116,3 +116,17 @@ fn decodes_a_switch_without_l3_hw_offloading() {
     assert_eq!(switch.status.name, b"switch1".as_slice().into());
     assert_eq!(switch.cfg.l_3_hw_offloading, None);
 }
+
+/// lab-crs226 (CRS226-24G-2S+, RouterOS 6.47.10): the row of its switch has a name and a type,
+/// neither `.id` nor `l3-hw-offloading`.
+#[test]
+fn decodes_a_crs1xx_switch_without_an_id() {
+    let switch: InterfaceEthernetListedSwitch =
+        build::<InterfaceEthernetListedSwitchBuilder, _>(&[
+            (b"name", b"switch1"),
+            (b"type", b"QCA-8519"),
+        ]);
+    assert_eq!(switch.status.name, b"switch1".as_slice().into());
+    assert_eq!(switch.status.id, None);
+    assert_eq!(switch.cfg.l_3_hw_offloading, None);
+}
