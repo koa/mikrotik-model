@@ -17,7 +17,7 @@ dont-fragment: o; ro
 dscp: o; ro
 running: o; ro; bool
 
-/interface/gre6
+/interface/gre6:as=interface/gre6-seen
 .id: ro; Id; id
 name: ro
 comment: o; ro
@@ -140,3 +140,21 @@ ipv6-prefix-len: o; ro
 tun-server-ipv6: o; ro
 user-auth-method: o; ro
 vrf: o; ro
+
+# what the provisioner writes: GRE over IPv6 between the outside addresses of a tunnel NetBox
+# has with the encapsulation `gre` (IPsec beside it, `ip/Ipsec.txt`); as a CHR 7.24.6 reports it
+/interface/gre6:can-add
+.id: ro; o
+name: id; ref=interface
+clamp-tcp-mss: bool; default=true
+comment: o
+disabled: bool; default=false
+dont-fragment: o
+dscp: o
+ipsec-secret: o; secret
+keepalive: o
+local-address: o; IpAddr
+mtu: auto; u16; default=auto
+remote-address: IpAddr
+actual-mtu: ro; o; u16
+running: ro; o; bool

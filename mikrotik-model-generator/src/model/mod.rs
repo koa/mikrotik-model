@@ -950,13 +950,36 @@ impl Entity {
     fn create_createable_impl(&self) -> Item {
         let struct_ident_cfg = self.struct_type_cfg();
         let create_values_array = self.modifiable_field_creators(false, parse_quote!(self));
+        // an empty value is left out of an add, but a set `empty` field's empty set: RouterOS
+        // takes `field=""` for it, and its default otherwise (an ESP proposal's
+        // `auth-algorithms` beside GCM)
+        let empty_sets = self
+            .modifiable_fields_iterator()
+            .filter(|field| field.empty_is_value && !field.after_add)
+            .map(|field| {
+                let field_key = Literal::byte_string(field.name.as_bytes());
+                let field_name = field.generate_field_name();
+                let push: syn::Stmt = parse_quote! {
+                    if self.#field_name.as_ref().is_some_and(|set| set.is_empty()) {
+                        fields.push(value::KeyValuePair {
+                            key: #field_key,
+                            value: std::borrow::Cow::Borrowed(b""),
+                        });
+                    }
+                };
+                push
+            })
+            .collect::<Vec<_>>();
         let item = parse_quote! {
             impl resource::Creatable for #struct_ident_cfg{
                 fn calculate_create(&self) -> resource::ResourceMutation<'_> {
+                    #[allow(unused_mut)]
+                    let mut fields: Vec<value::KeyValuePair<'_>> = #create_values_array.into_iter().filter(|value::KeyValuePair{key:_,value}|!value.is_empty()).collect();
+                    #(#empty_sets)*
                     resource::ResourceMutation {
                         resource: <#struct_ident_cfg as resource::RosResource>::path(),
                         operation: resource::ResourceMutationOperation::Add,
-                        fields: #create_values_array.into_iter().filter(|value::KeyValuePair{key:_,value}|!value.is_empty()).collect(),
+                        fields: fields.into(),
                         before: Box::new([]),
                         depends: <#struct_ident_cfg as resource::RosResource>::consumes_reference(self).filter(|(_,value)|!value.is_empty()).collect(),
                         provides: <#struct_ident_cfg as resource::RosResource>::provides_reference(self).filter(|(_,value)|!value.is_empty()).collect(),

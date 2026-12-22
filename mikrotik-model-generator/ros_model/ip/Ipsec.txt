@@ -1,6 +1,8 @@
-# IPsec (C22), read for the VPN inventory only; the fields as a CHR 7.24.6 reports them, with
-# the entries a GRE tunnel's `ipsec-secret` makes (dynamic, named after it)
-/ip/ipsec/profile
+# IPsec (C22). Read whole for the VPN inventory (`as=ip/ipsec-seen/…`): the fields as a CHR
+# 7.24.6 reports them, with the entries a GRE tunnel's `ipsec-secret` makes (dynamic, named
+# after it); and written for a GRE tunnel NetBox has with an IPsec profile (the definitions at
+# the end).
+/ip/ipsec/profile:as=ip/ipsec-seen/profile
 .id: ro; Id; id
 name: ro
 default: o; ro; bool
@@ -14,7 +16,7 @@ nat-traversal: o; ro; bool
 ppk: o; ro
 proposal-check: o; ro
 
-/ip/ipsec/proposal
+/ip/ipsec/proposal:as=ip/ipsec-seen/proposal
 .id: ro; Id; id
 name: ro
 comment: o; ro
@@ -25,7 +27,7 @@ enc-algorithms: o; ro
 lifetime: o; ro
 pfs-group: o; ro
 
-/ip/ipsec/peer
+/ip/ipsec/peer:as=ip/ipsec-seen/peer
 .id: ro; Id; id
 name: ro
 comment: o; ro
@@ -41,7 +43,7 @@ responder: o; ro; bool
 send-initial-contact: o; ro; bool
 ppk-secret: o; ro; secret
 
-/ip/ipsec/identity
+/ip/ipsec/identity:as=ip/ipsec-seen/identity
 .id: ro; Id; id
 peer: o; ro
 .about: o; ro
@@ -57,7 +59,7 @@ mode-config: o; ro
 my-id: o; ro
 remote-id: o; ro
 
-/ip/ipsec/policy
+/ip/ipsec/policy:as=ip/ipsec-seen/policy
 .id: ro; Id; id
 peer: o; ro
 comment: o; ro
@@ -82,3 +84,102 @@ sa-dst-address: o; ro
 active: o; ro; bool
 ph2-count: o; ro; u32
 ph2-state: o; ro
+
+# what the provisioner writes for a tunnel: an IKE profile and an ESP proposal from NetBox's
+# IPsec profile, a peer with its identity (pre-shared key) and a policy in transport mode for
+# GRE between the two outside addresses. As a CHR 7.24.6 reports them, entries of others
+# (dynamic ones of an `ipsec-secret`, the default profile, proposal and policy template) too;
+# RouterOS refuses an authentication beside an AEAD cipher (`aes-*-gcm`: "AEAD already provides
+# authentication") and reports `auth-algorithms=""` for it
+/ip/ipsec/profile:can-add
+.id: ro; o
+name: id; ref=ipsec-profile
+default: ro; o; bool
+dh-group: mu; IpsecDhGroup
+dpd-interval: o
+dpd-maximum-failures: o; u32
+enc-algorithm: mu; IpsecProfileEncAlgorithm
+hash-algorithm: IpsecHashAlgorithm; default=sha1
+lifebytes: o; u64
+lifetime: Duration; default=1d
+nat-traversal: bool; default=true
+ppk: o
+prf-algorithm: o
+proposal-check: o
+
+/ip/ipsec/proposal:can-add
+.id: ro; o
+name: id; ref=ipsec-proposal
+comment: o
+default: ro; o; bool
+disabled: bool; default=false
+auth-algorithms: o; mu; empty; IpsecHashAlgorithm
+enc-algorithms: mu; IpsecEncAlgorithm
+lifetime: Duration; default=30m
+pfs-group: none; IpsecDhGroup; default=modp1024
+
+/ip/ipsec/peer:can-add
+.id: ro; o
+name: id; ref=ipsec-peer
+address: o; IpNet
+comment: o
+disabled: bool; default=false
+dynamic: ro; o; bool
+exchange-mode: enum= aggressive, ike2, main; default=main
+local-address: o; IpAddr
+passive: bool; default=false
+port: o; u16
+ppk-secret: o; secret
+profile: ref=>ipsec-profile; default=default
+responder: ro; o; bool
+send-initial-contact: bool; default=true
+
+/ip/ipsec/identity:can-add
+.id: ro; id; Id
+.about: ro; o
+peer: ref=>ipsec-peer
+auth-method: enum= digital-signature, eap, eap-radius, pre-shared-key, pre-shared-key-xauth, rsa-key, rsa-signature-hybrid; default=pre-shared-key
+certificate: o
+comment: o
+disabled: bool; default=false
+dynamic: ro; o; bool
+eap-methods: o
+generate-policy: o
+key: o
+match-by: o
+mode-config: o
+my-id: o
+notrack-chain: o
+password: o; secret
+policy-template-group: o
+remote-certificate: o
+remote-id: o
+remote-key: o
+secret: o; secret
+username: o
+
+/ip/ipsec/policy:can-add
+.id: ro; id; Id
+peer: o; ref=>ipsec-peer
+action: o; enum= discard, encrypt, none;
+comment: o
+default: ro; o; bool
+disabled: bool; default=false
+dst-address: o; IpNet
+dst-port: o
+dynamic: ro; o; bool
+group: o
+invalid: ro; o; bool
+ipsec-protocols: o
+level: o; enum= require, unique, use;
+proposal: o; ref=>ipsec-proposal
+protocol: o
+sa-dst-address: o
+sa-src-address: o
+src-address: o; IpNet
+src-port: o
+template: bool; default=false
+tunnel: o; bool
+active: ro; o; bool
+ph2-count: ro; o; u32
+ph2-state: ro; o

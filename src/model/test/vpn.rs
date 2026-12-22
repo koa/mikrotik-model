@@ -4,16 +4,17 @@
 //! session between them. Secrets are placeholders. A field the model doesn't know fails the
 //! test.
 use crate::model::{
-    InterfaceEoipState, InterfaceEoipStateBuilder, InterfaceGre6State, InterfaceGre6StateBuilder,
-    InterfaceGreState, InterfaceGreStateBuilder, InterfaceIpipState, InterfaceIpipStateBuilder,
-    InterfaceOvpnClientState, InterfaceOvpnClientStateBuilder, InterfaceOvpnServerServerState,
-    InterfaceOvpnServerServerStateBuilder, InterfaceOvpnServerState,
-    InterfaceOvpnServerStateBuilder, InterfaceWireguardSeenPeersState,
+    InterfaceEoipState, InterfaceEoipStateBuilder, InterfaceGre6SeenState,
+    InterfaceGre6SeenStateBuilder, InterfaceGreState, InterfaceGreStateBuilder, InterfaceIpipState,
+    InterfaceIpipStateBuilder, InterfaceOvpnClientState, InterfaceOvpnClientStateBuilder,
+    InterfaceOvpnServerServerState, InterfaceOvpnServerServerStateBuilder,
+    InterfaceOvpnServerState, InterfaceOvpnServerStateBuilder, InterfaceWireguardSeenPeersState,
     InterfaceWireguardSeenPeersStateBuilder, InterfaceWireguardSeenState,
-    InterfaceWireguardSeenStateBuilder, IpIpsecIdentityState, IpIpsecIdentityStateBuilder,
-    IpIpsecPeerState, IpIpsecPeerStateBuilder, IpIpsecPolicyState, IpIpsecPolicyStateBuilder,
-    IpIpsecProfileState, IpIpsecProfileStateBuilder, IpIpsecProposalState,
-    IpIpsecProposalStateBuilder, RoutingBgpSessionState, RoutingBgpSessionStateBuilder,
+    InterfaceWireguardSeenStateBuilder, IpIpsecSeenIdentityState, IpIpsecSeenIdentityStateBuilder,
+    IpIpsecSeenPeerState, IpIpsecSeenPeerStateBuilder, IpIpsecSeenPolicyState,
+    IpIpsecSeenPolicyStateBuilder, IpIpsecSeenProfileState, IpIpsecSeenProfileStateBuilder,
+    IpIpsecSeenProposalState, IpIpsecSeenProposalStateBuilder, RoutingBgpSessionState,
+    RoutingBgpSessionStateBuilder,
 };
 use crate::resource::{DeserializeRosBuilder, DeserializeRosResource};
 
@@ -137,7 +138,7 @@ fn decodes_a_gre_tunnel() {
 
 #[test]
 fn decodes_a_gre6_tunnel_with_ipsec() {
-    let _: InterfaceGre6State = build::<InterfaceGre6StateBuilder, _>(&[
+    let _: InterfaceGre6SeenState = build::<InterfaceGre6SeenStateBuilder, _>(&[
         (b".id", b"*7"),
         (b"actual-mtu", b"1456"),
         (b"clamp-tcp-mss", b"true"),
@@ -273,7 +274,7 @@ fn decodes_an_openvpn_binding() {
 
 #[test]
 fn decodes_an_ipsec_profile() {
-    let _: IpIpsecProfileState = build::<IpIpsecProfileStateBuilder, _>(&[
+    let _: IpIpsecSeenProfileState = build::<IpIpsecSeenProfileStateBuilder, _>(&[
         (b".id", b"*A"),
         (b"default", b"true"),
         (b"dh-group", b"modp2048,modp1024"),
@@ -291,7 +292,7 @@ fn decodes_an_ipsec_profile() {
 
 #[test]
 fn decodes_an_ipsec_proposal() {
-    let _: IpIpsecProposalState = build::<IpIpsecProposalStateBuilder, _>(&[
+    let _: IpIpsecSeenProposalState = build::<IpIpsecSeenProposalStateBuilder, _>(&[
         (b".id", b"*0"),
         (b"auth-algorithms", b"sha1"),
         (b"default", b"true"),
@@ -305,7 +306,7 @@ fn decodes_an_ipsec_proposal() {
 
 #[test]
 fn decodes_the_ipsec_peer_of_a_gre_tunnel() {
-    let _: IpIpsecPeerState = build::<IpIpsecPeerStateBuilder, _>(&[
+    let _: IpIpsecSeenPeerState = build::<IpIpsecSeenPeerStateBuilder, _>(&[
         (b".id", b"*1"),
         (b"address", b"2001:db8::1/128"),
         (b"disabled", b"false"),
@@ -322,7 +323,7 @@ fn decodes_the_ipsec_peer_of_a_gre_tunnel() {
 
 #[test]
 fn decodes_an_ipsec_peer() {
-    let _: IpIpsecPeerState = build::<IpIpsecPeerStateBuilder, _>(&[
+    let _: IpIpsecSeenPeerState = build::<IpIpsecSeenPeerStateBuilder, _>(&[
         (b".id", b"*2"),
         (b"address", b"2001:db8::1/128"),
         (b"disabled", b"false"),
@@ -338,7 +339,7 @@ fn decodes_an_ipsec_peer() {
 
 #[test]
 fn decodes_the_ipsec_identity_of_a_gre_tunnel() {
-    let _: IpIpsecIdentityState = build::<IpIpsecIdentityStateBuilder, _>(&[
+    let _: IpIpsecSeenIdentityState = build::<IpIpsecSeenIdentityStateBuilder, _>(&[
         (
             b".about",
             b"Suggestion to use stronger pre-shared key or different authentication method",
@@ -356,7 +357,7 @@ fn decodes_the_ipsec_identity_of_a_gre_tunnel() {
 
 #[test]
 fn decodes_the_default_ipsec_policy() {
-    let _: IpIpsecPolicyState = build::<IpIpsecPolicyStateBuilder, _>(&[
+    let _: IpIpsecSeenPolicyState = build::<IpIpsecSeenPolicyStateBuilder, _>(&[
         (b".id", b"*FFFFFF"),
         (b"default", b"true"),
         (b"disabled", b"false"),
@@ -372,7 +373,7 @@ fn decodes_the_default_ipsec_policy() {
 
 #[test]
 fn decodes_the_ipsec_policy_of_a_gre_tunnel() {
-    let _: IpIpsecPolicyState = build::<IpIpsecPolicyStateBuilder, _>(&[
+    let _: IpIpsecSeenPolicyState = build::<IpIpsecSeenPolicyStateBuilder, _>(&[
         (b".id", b"*1000000"),
         (b"action", b"encrypt"),
         (b"active", b"false"),

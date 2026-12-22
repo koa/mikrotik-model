@@ -99,7 +99,13 @@ never runs. Nothing else changes for such a field; who may see its value is the 
 `empty` (only with `o; mu`) decodes a reported `field=""` as an empty set instead of `None`,
 where RouterOS tells the two apart: an OSPF interface template's `networks=""` matches no
 network, so no interface comes of it, while one without `networks` matches every one
-(berghof-haus-stall, 7.24.6). With `unset` a `None` target clears it by `!networks` (CHR 7.24.6).
+(berghof-haus-stall, 7.24.6). With `unset` a `None` target clears it by `!networks` (CHR 7.24.6). An
+add writes a set `empty` field's empty set as `field=""` (any other empty value it leaves out):
+an ESP proposal (`/ip/ipsec/proposal`) with GCM needs `auth-algorithms=""`, without it RouterOS
+takes its default `sha1` and refuses the add ("AEAD already provides authentication", CHR
+7.24.6). WireGuard, GRE6 and IPsec are read whole for the VPN inventory under `as=…-seen` and
+written by their own definitions (`interface/Wireguard.txt`, `interface/Tunnel.txt`,
+`ip/Ipsec.txt`).
 
 `unset` clears an optional field with a `None` target by `!field` (API `=!field=`, script
 `set ... !field`) instead of `field=""`: RouterOS ignores `datapath=""` on `/interface/wifi`
