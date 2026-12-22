@@ -1,24 +1,27 @@
+# an entry added by hand reports what it has at RouterOS' default no more (CHR 7.24.6:
+# `disabled`, `vrf`; a connection `afi`, `connect`, `disabled`, `listen`, `multihop`,
+# `use-bfd`, `dynamic`, `local.default-address`; a filter rule `disabled`), router-schmidrueti's failed the whole read
 /routing/bgp/instance:can-add;
 as: u32
 cluster-id: o
 comment: o
-disabled: bool
+disabled: bool; default=false
 ignore-as-path-len: o; bool
 multipath: o; u32
 name: id; ref=bgp-instance
 router-id: o; Ipv4Addr
 routing-table: o
-vrf: ref=>routing-table;
+vrf: ref=>routing-table; default=main
 about: ro; o
 inactive: ro;
 
 /routing/bgp/connection:can-add;
-afi: enum= ip, ipv6;
+afi: enum= ip, ipv6; default=ip
 as: o; u32
 cisco-vpls-nlri-len-fmt: o; enum= auto-bits, auto-bytes, bits, bytes;
 comment: o
-connect: bool
-disabled: bool
+connect: bool; default=true
+disabled: bool; default=false
 hold-time: o
 input.accept-communities: o
 input.accept-ext-communities: o
@@ -38,12 +41,12 @@ input.limit-process-routes-ipv4: o; hex; i64
 input.limit-process-routes-ipv6: o; hex; i64
 instance: ref=>bgp-instance;
 keepalive-time: o
-listen: bool
+listen: bool; default=true
 local.address: o; ref=>interface; IpOrInterface
 local.port: o; u32
 local.role: enum= ebgp, ebgp-customer, ebgp-peer, ebgp-provider, ebgp-rs, ebgp-rs-client, ibgp, ibgp-rr;
 local.ttl: o; u8
-multihop: bool
+multihop: bool; default=false
 name: id; ref=bgp-connection
 nexthop-choice: o; enum= default, force-self, propagate;
 output.add-path: o
@@ -69,12 +72,12 @@ routing-table: ref=>routing-table;
 save-to: o
 tcp-md5-key: secret; o
 templates: mu; ref=>bgp-template;
-use-bfd: bool
+use-bfd: bool; default=false
 vrf: o
 about: ro; o
-dynamic: ro;
+dynamic: ro; o; bool
 inactive: ro;
-local.default-address: ro;
+local.default-address: ro; o
 
 # the sessions a connection made (C22's inventory), read only; as a CHR 7.24.6 reports an
 # established eBGP one

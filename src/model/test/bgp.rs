@@ -291,3 +291,36 @@ fn an_address_refers_to_no_interface() {
         .collect::<Vec<_>>();
     assert_eq!(interfaces, ["wg-spoke"]);
 }
+
+#[test]
+fn decodes_bgp_set_up_by_hand_without_its_defaults() {
+    // CHR 7.24.6, `/routing/bgp/instance/add name=by-hand as=65001` and a connection with
+    // only instance, remote and role: RouterOS reports nothing at its default
+    let instance: RoutingBgpInstance = build::<RoutingBgpInstanceBuilder, _>(&[
+        (b"as", b"65001"),
+        (b"inactive", b"false"),
+        (b"name", b"by-hand"),
+    ]);
+    assert!(!instance.cfg.disabled);
+    assert_eq!(instance.cfg.vrf, AsciiString::from("main"));
+    let connection: RoutingBgpConnection = build::<RoutingBgpConnectionBuilder, _>(&[
+        (b"as", b"65001"),
+        (b"inactive", b"true"),
+        (b"instance", b"by-hand"),
+        (b"local.role", b"ebgp"),
+        (b"name", b"by-hand"),
+        (b"remote.address", b"192.0.2.1"),
+        (b"remote.as", b"65002"),
+        (b"routing-table", b"main"),
+    ]);
+    assert_eq!(connection.cfg.afi, RoutingBgpConnectionAfi::Ip);
+    assert!(connection.cfg.connect && connection.cfg.listen);
+    assert!(!connection.cfg.disabled && !connection.cfg.multihop && !connection.cfg.use_bfd);
+    let rule: RoutingFilterRule = build::<RoutingFilterRuleBuilder, _>(&[
+        (b".id", b"*1"),
+        (b"chain", b"by-hand"),
+        (b"inactive", b"false"),
+        (b"rule", b"accept"),
+    ]);
+    assert!(!rule.cfg.disabled);
+}

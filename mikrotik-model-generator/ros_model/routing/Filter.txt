@@ -2,7 +2,7 @@
 .id: id;ro;Id
 chain: ref=routing-filter;
 comment: o
-disabled: bool
+disabled: bool; default=false
 rule: o
 about: ro; o
 inactive: ro;

@@ -198,7 +198,11 @@ dynamic rule RouterOS adds while FastTrack is active report `invalid` (`default=
 7.24.6: without, the whole filter couldn't be read), nor does an entry of the wifi tables
 (`aaa`, `channel`, `configuration`, `datapath`, `interworking`, `provisioning`, `security`,
 `steering`; 7.24.5, `multi-passphrase` does), nor does the OSPF instance an update from
-RouterOS 6 brings report `vrf` (`default=main`). A dhcp-client with
+RouterOS 6 brings report `vrf` (`default=main`). BGP set up by hand reports nothing at its default: an instance
+neither `disabled` nor `vrf`, a connection neither `afi`, `connect`, `disabled`, `listen`,
+`multihop` nor `use-bfd` (RouterOS' values as `default=`) nor `dynamic` and
+`local.default-address` (optional), a filter rule no `disabled` (CHR 7.24.6; router-schmidrueti's
+read failed on `connect`). A dhcp-client with
 `add-default-route=no` hides `default-route-distance` and refuses to clear it (`=""`,
 `!default-route-distance`), so it is required with RouterOS' own value (`default=1`, what a new
 client gets; the manual names none): the target sets 1 there, which is accepted and then
