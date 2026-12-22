@@ -110,7 +110,10 @@ fn decodes_real_bgp_connection_with_ipv6_link_local_scoped_address() {
         (b"inactive", b"false"),
         (b"local.default-address", b""),
     ]);
-    assert_eq!(connection.cfg.afi, RoutingBgpConnectionAfi::Ipv6);
+    assert_eq!(
+        connection.cfg.afi,
+        BTreeSet::from([RoutingBgpConnectionAfi::Ipv6])
+    );
     assert!(!connection.cfg.disabled);
     assert_eq!(connection.cfg.instance, AsciiString::from("bgp-instance-1"));
     assert_eq!(
@@ -198,7 +201,10 @@ fn decodes_real_bgp_connection_with_minimal_fields() {
         (b"inactive", b"true"),
         (b"local.default-address", b""),
     ]);
-    assert_eq!(connection.cfg.afi, RoutingBgpConnectionAfi::Ip);
+    assert_eq!(
+        connection.cfg.afi,
+        BTreeSet::from([RoutingBgpConnectionAfi::Ip])
+    );
     assert_eq!(connection.cfg.name, AsciiString::from("bgp-klr-sw2"));
     assert_eq!(
         connection.cfg.remote_address,
@@ -313,7 +319,8 @@ fn decodes_bgp_set_up_by_hand_without_its_defaults() {
         (b"remote.as", b"65002"),
         (b"routing-table", b"main"),
     ]);
-    assert_eq!(connection.cfg.afi, RoutingBgpConnectionAfi::Ip);
+    // no `afi` is RouterOS' `ip`
+    assert!(connection.cfg.afi.is_empty());
     assert!(connection.cfg.connect && connection.cfg.listen);
     assert!(!connection.cfg.disabled && !connection.cfg.multihop && !connection.cfg.use_bfd);
     let rule: RoutingFilterRule = build::<RoutingFilterRuleBuilder, _>(&[
@@ -323,4 +330,52 @@ fn decodes_bgp_set_up_by_hand_without_its_defaults() {
         (b"rule", b"accept"),
     ]);
     assert!(!rule.cfg.disabled);
+}
+
+#[test]
+fn decodes_bgp_with_both_families_and_a_named_router_id() {
+    // CHR 7.24.6: router-schmidrueti's connection carries both families (`afi=ip,ipv6`), an
+    // instance may name a `/routing/id`, an affinity is a word
+    let instance: RoutingBgpInstance = build::<RoutingBgpInstanceBuilder, _>(&[
+        (b"as", b"65001"),
+        (b"inactive", b"false"),
+        (b"name", b"by-hand"),
+        (b"router-id", b"main"),
+    ]);
+    assert_eq!(instance.cfg.router_id, Some(AsciiString::from("main")));
+    let connection: RoutingBgpConnection = build::<RoutingBgpConnectionBuilder, _>(&[
+        (b"afi", b"ip,ipv6,evpn"),
+        (b"as", b"65001"),
+        (b"inactive", b"true"),
+        (b"input.affinity", b"alone"),
+        (b"input.limit-process-routes-ipv4", b"1000"),
+        (b"instance", b"by-hand"),
+        (b"local.role", b"ebgp"),
+        (b"name", b"by-hand"),
+        (b"output.redistribute", b"connected,isis,bgp-mpls-vpn,slaac"),
+        (b"remote.address", b"192.0.2.1"),
+        (b"routing-table", b"main"),
+    ]);
+    assert_eq!(
+        connection.cfg.afi,
+        BTreeSet::from([
+            RoutingBgpConnectionAfi::Ip,
+            RoutingBgpConnectionAfi::Ipv6,
+            RoutingBgpConnectionAfi::Evpn
+        ])
+    );
+    assert_eq!(
+        connection.cfg.input_affinity,
+        Some(AsciiString::from("alone"))
+    );
+    assert_eq!(connection.cfg.input_limit_process_routes_ipv_4, Some(1000));
+    assert_eq!(
+        connection.cfg.output_redistribute,
+        BTreeSet::from([
+            RoutingRedistribute::Connected,
+            RoutingRedistribute::Isis,
+            RoutingRedistribute::BgpMplsVpn,
+            RoutingRedistribute::Slaac
+        ])
+    );
 }

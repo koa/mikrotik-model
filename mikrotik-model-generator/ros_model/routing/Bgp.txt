@@ -1,6 +1,9 @@
 # an entry added by hand reports what it has at RouterOS' default no more (CHR 7.24.6:
 # `disabled`, `vrf`; a connection `afi`, `connect`, `disabled`, `listen`, `multihop`,
-# `use-bfd`, `dynamic`, `local.default-address`; a filter rule `disabled`), router-schmidrueti's failed the whole read
+# `use-bfd`, `dynamic`, `local.default-address`; a filter rule `disabled`), router-schmidrueti's
+# failed the whole read. Every field was set on a CHR 7.24.6 and read back: `afi` is a set (an
+# empty one is RouterOS' default `ip`), `router-id` also the name of a `/routing/id` (`main`),
+# an `affinity` a word (`alone`, `input`, ...) or a number.
 /routing/bgp/instance:can-add;
 as: u32
 cluster-id: o
@@ -9,14 +12,14 @@ disabled: bool; default=false
 ignore-as-path-len: o; bool
 multipath: o; u32
 name: id; ref=bgp-instance
-router-id: o; Ipv4Addr
+router-id: o
 routing-table: o
 vrf: ref=>routing-table; default=main
 about: ro; o
 inactive: ro;
 
 /routing/bgp/connection:can-add;
-afi: enum= ip, ipv6; default=ip
+afi: mu; enum= ip, ipv6, l2vpn, l2vpn-cisco, vpnv4, vpnv6, evpn;
 as: o; u32
 cisco-vpls-nlri-len-fmt: o; enum= auto-bits, auto-bytes, bits, bytes;
 comment: o
@@ -28,7 +31,7 @@ input.accept-ext-communities: o
 input.accept-large-communities: o
 input.accept-nlri: o
 input.add-path: o
-input.affinity: o; hex; i64
+input.affinity: o
 input.allow-as: o; u8
 input.attr-error-handling: o; enum= default, revised;
 input.filter: o; ref=>routing-filter;
@@ -37,8 +40,8 @@ input.filter-ext-communities: o
 input.filter-large-communities: o
 input.filter-nlri: o
 input.filter-unknown: o
-input.limit-process-routes-ipv4: o; hex; i64
-input.limit-process-routes-ipv6: o; hex; i64
+input.limit-process-routes-ipv4: o; u32
+input.limit-process-routes-ipv6: o; u32
 instance: ref=>bgp-instance;
 keepalive-time: o
 listen: bool; default=true
@@ -50,7 +53,7 @@ multihop: bool; default=false
 name: id; ref=bgp-connection
 nexthop-choice: o; enum= default, force-self, propagate;
 output.add-path: o
-output.affinity: o; hex; i64
+output.affinity: o
 output.as-override: o; bool
 output.default-originate: o; RoutingOriginateDefault
 output.default-prepend: o; u8

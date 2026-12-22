@@ -202,7 +202,10 @@ RouterOS 6 brings report `vrf` (`default=main`). BGP set up by hand reports noth
 neither `disabled` nor `vrf`, a connection neither `afi`, `connect`, `disabled`, `listen`,
 `multihop` nor `use-bfd` (RouterOS' values as `default=`) nor `dynamic` and
 `local.default-address` (optional), a filter rule no `disabled` (CHR 7.24.6; router-schmidrueti's
-read failed on `connect`). A dhcp-client with
+read failed on `connect`). Every BGP field was set on a CHR and read back (the provisioner's
+`bgp_set_up_by_hand_is_read`): a connection's `afi` is a set (`ip,ipv6` failed
+router-schmidrueti's read; an empty set, without `afi`, is RouterOS' `ip`), an instance's
+`router-id` may name a `/routing/id`. A dhcp-client with
 `add-default-route=no` hides `default-route-distance` and refuses to clear it (`=""`,
 `!default-route-distance`), so it is required with RouterOS' own value (`default=1`, what a new
 client gets; the manual names none): the target sets 1 there, which is accepted and then

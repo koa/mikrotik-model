@@ -639,13 +639,16 @@ RoutingOriginateDefault:
   - never
 RoutingRedistribute:
   - bgp
+  - bgp-mpls-vpn
   - connected
   - copy
   - dhcp
   - fantasy
+  - isis
   - modem
   - ospf
   - rip
+  - slaac
   - static
   - vpn
 # the topics of a log entry (`/log`), as MikroTik's manual lists them; one it doesn't is kept
