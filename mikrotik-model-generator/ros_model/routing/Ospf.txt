@@ -1,16 +1,18 @@
+# an area that is on, static, active and not a transit reports none of the flags (lte-16, a
+# D53G-5HacD2HnD on 7.24.8: only `name`, `instance`, `area-id`, `type`)
 /routing/ospf/area:can-add;
 area-id: Ipv4Addr
 comment: o
 default-cost: unset; o; u32
-disabled: bool
+disabled: bool; default=false
 instance: ref=>ospf-instance
 name: id; ref=ospf-area
 nssa-translator: unset; o; enum= candidate, no, yes;
 type: enum= default, nssa, stub; 
 about: ro; o
-dynamic: ro; bool
-inactive: ro; bool
-transit-capable: ro; bool
+dynamic: ro; bool; default=false
+inactive: ro; bool; default=false
+transit-capable: ro; bool; default=false
 
 /routing/ospf/area/range:can-add;
 advertise: bool

@@ -1,8 +1,11 @@
-//! Static decode tests for `/routing/ospf/interface-template` (`ros_model/routing/Ospf.txt`).
+//! Static decode tests for `/routing/ospf/interface-template` and `/routing/ospf/area`
+//! (`ros_model/routing/Ospf.txt`).
 
 use crate::model::{
-    OspfInterfaceType, RoutingOspfInterfaceTemplateById, RoutingOspfInterfaceTemplateByIdBuilder,
-    RoutingOspfInterfaceTemplateState, RoutingOspfInterfaceTemplateStateBuilder,
+    OspfInterfaceType, RoutingOspfAreaByName, RoutingOspfAreaByNameBuilder, RoutingOspfAreaState,
+    RoutingOspfAreaStateBuilder, RoutingOspfInterfaceTemplateById,
+    RoutingOspfInterfaceTemplateByIdBuilder, RoutingOspfInterfaceTemplateState,
+    RoutingOspfInterfaceTemplateStateBuilder,
 };
 use crate::resource::{AppendFieldResult, CfgResource, DeserializeRosBuilder};
 use std::time::Duration;
@@ -133,4 +136,51 @@ fn an_empty_networks_differs_from_none() {
         .map(|field| String::from_utf8_lossy(field.key).into_owned())
         .collect::<Vec<_>>();
     assert_eq!(fields, ["!networks"]);
+}
+
+/// The areas of lte-16 (a D53G-5HacD2HnD on 7.24.8) come with `name`, `instance`, `area-id`
+/// and `type` only, and the whole table failed ("Undefined field disabled"): an area without
+/// the flags is on, static, active and no transit.
+#[test]
+fn an_area_without_disabled_is_on() {
+    let mut builder = RoutingOspfAreaByNameBuilder::init(&Default::default());
+    for (key, value) in [
+        (&b"name"[..], &b"backbone_v2"[..]),
+        (b"instance", b"default-2"),
+        (b"area-id", b"0.0.0.0"),
+        (b"type", b"default"),
+    ] {
+        let result = builder.append_field(key, Some(value));
+        assert!(
+            matches!(result, AppendFieldResult::Appended),
+            "{} not accepted: {result:?}",
+            String::from_utf8_lossy(key)
+        );
+    }
+    let area: RoutingOspfAreaByName = builder.build().expect("an area without `disabled`");
+    assert!(!area.0.disabled);
+}
+
+/// The same area read with its state: the read-only flags it leaves out are false.
+#[test]
+fn an_area_without_flags_reads_its_state() {
+    let mut builder = RoutingOspfAreaStateBuilder::init(&Default::default());
+    for (key, value) in [
+        (&b"name"[..], &b"backbone_v3"[..]),
+        (b"instance", b"default-3"),
+        (b"area-id", b"0.0.0.0"),
+        (b"type", b"default"),
+    ] {
+        let result = builder.append_field(key, Some(value));
+        assert!(
+            matches!(
+                result,
+                AppendFieldResult::Appended | AppendFieldResult::UnknownField
+            ),
+            "{} not accepted: {result:?}",
+            String::from_utf8_lossy(key)
+        );
+    }
+    let state: RoutingOspfAreaState = builder.build().expect("an area without its flags");
+    assert!(!state.dynamic && !state.inactive && !state.transit_capable);
 }
