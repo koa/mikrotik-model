@@ -31,14 +31,16 @@ about: ro; o
 invalid: ro; 
 dynamic: ro; bool
 
+# added with only its interface, an alert reports no `comment`, `on-alert`, `valid-server` and
+# `unknown-server` (CHR 7.24.8)
 /ip/dhcp-server/alert:can-add;
 alert-timeout: none; 
-comment: 
+comment: o
 disabled: bool
 interface: ref=>interface; 
-on-alert: 
-valid-server: 
-unknown-server: ro; 
+on-alert: o
+valid-server: o
+unknown-server: ro; o
 about: ro; o
 invalid: ro; 
 

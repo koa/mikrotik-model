@@ -3,9 +3,9 @@
 
 use crate::model::{
     OspfInterfaceType, RoutingOspfAreaByName, RoutingOspfAreaByNameBuilder, RoutingOspfAreaState,
-    RoutingOspfAreaStateBuilder, RoutingOspfInterfaceTemplateById,
-    RoutingOspfInterfaceTemplateByIdBuilder, RoutingOspfInterfaceTemplateState,
-    RoutingOspfInterfaceTemplateStateBuilder,
+    RoutingOspfAreaStateBuilder, RoutingOspfInstanceByName, RoutingOspfInstanceByNameBuilder,
+    RoutingOspfInterfaceTemplateById, RoutingOspfInterfaceTemplateByIdBuilder,
+    RoutingOspfInterfaceTemplateState, RoutingOspfInterfaceTemplateStateBuilder,
 };
 use crate::resource::{AppendFieldResult, CfgResource, DeserializeRosBuilder};
 use std::time::Duration;
@@ -183,4 +183,27 @@ fn an_area_without_flags_reads_its_state() {
     }
     let state: RoutingOspfAreaState = builder.build().expect("an area without its flags");
     assert!(!state.dynamic && !state.inactive && !state.transit_capable);
+}
+
+/// An instance added without `disabled` (CHR 7.24.8: `/routing/ospf/instance add name=ospfv2`)
+/// reports `name`, `version`, `vrf` and `router-id` only; it is on, as an area like it.
+#[test]
+fn an_instance_without_disabled_is_on() {
+    let mut builder = RoutingOspfInstanceByNameBuilder::init(&Default::default());
+    for (key, value) in [
+        (&b"name"[..], &b"ospfv2"[..]),
+        (b"version", b"2"),
+        (b"vrf", b"main"),
+        (b"router-id", b"main"),
+    ] {
+        let result = builder.append_field(key, Some(value));
+        assert!(
+            matches!(result, AppendFieldResult::Appended),
+            "{} not accepted: {result:?}",
+            String::from_utf8_lossy(key)
+        );
+    }
+    let instance: RoutingOspfInstanceByName =
+        builder.build().expect("an instance without `disabled`");
+    assert!(!instance.0.disabled);
 }

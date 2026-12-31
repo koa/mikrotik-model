@@ -14,19 +14,21 @@ dynamic: ro; bool; default=false
 inactive: ro; bool; default=false
 transit-capable: ro; bool; default=false
 
+# an entry added without `disabled` doesn't report it (CHR 7.24.8)
 /routing/ospf/area/range:can-add;
 advertise: bool
 area: ref=>ospf-area
 comment: o
 cost: o; u32
-disabled: bool
+disabled: bool; default=false
 prefix: IpNet
 about: ro; o
 inactive: ro; bool
 
+# an instance added without `disabled` doesn't report it (CHR 7.24.8), like an area
 /routing/ospf/instance:can-add;
 comment: o
-disabled: bool
+disabled: bool; default=false
 domain-id: o; 
 domain-tag: unset; o; u32
 in-filter-chain: o; ref=>routing-filter;
@@ -49,6 +51,7 @@ inactive: ro; bool
 # what RouterOS makes of the templates, as lab-np2 reports it (7.24.6): v2 with the `address`
 # (`<ip>%<interface>`), v3 without; `dr`/`bdr` only where elected, v2 the address, v3 the
 # router ID
+# the interface of a template added without `use-bfd` and `disabled` reports neither (CHR 7.24.8)
 /routing/ospf/interface:
 .id: ro
 interface: ro
@@ -61,13 +64,13 @@ dr: o; ro; Ipv4Addr
 bdr: o; ro; Ipv4Addr
 cost: ro; u16
 priority: ro; u8
-use-bfd: ro; bool
+use-bfd: ro; bool; default=false
 retransmit-interval: ro; Duration
 transmit-delay: ro; Duration
 hello-interval: ro; Duration
 dead-interval: ro; Duration
 dynamic: ro; bool
-disabled: ro; bool
+disabled: ro; bool; default=false
 vlink-neighbor-id: o; ro
 vlink-remote-address: o; ro
 vlink-transit-area: o; ro
@@ -142,11 +145,12 @@ ls-retransmits: o; ro; u32
 db-summaries: o; ro; u32
 about: o; ro
 
+# added without `comment` and `disabled`, it reports neither (CHR 7.24.8)
 /routing/ospf/static-neighbor:can-add;
 address: id; IpAddr
 area: id; ref=>ospf-neighbor
-comment: 
-disabled: bool
+comment: o
+disabled: bool; default=false
 instance-id: u8
 poll-interval: Duration
 about: ro; o
