@@ -111,3 +111,14 @@ fn dropping_settings_writes_what_routeros_accepts() {
     );
     assert!(changes(&plain, &plain).is_empty());
 }
+
+/// A static lease added with only its MAC (CHR 7.24.8: `add mac-address=… server=…`) takes an
+/// address of the pool and reports none: it reads without one.
+#[test]
+fn a_lease_without_address_reads() {
+    let lease = lease(&with_common(&[
+        (b".id", b"*2"),
+        (b"mac-address", b"02:00:00:00:00:1F"),
+    ]));
+    assert_eq!(lease.cfg.address, None);
+}

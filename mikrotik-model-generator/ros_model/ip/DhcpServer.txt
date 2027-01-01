@@ -52,7 +52,8 @@ store-leases-disk:
 
 /ip/dhcp-server/lease:can-add;
 .id: ro; Id; id
-address: IpAddr;
+# a static lease added without an address takes one of the pool and reports none (CHR 7.24.8)
+address: o; IpAddr;
 address-lists: mu; ref=>address-list
 # the flags refuse "" ("must be either yes or no", CHR 7.24.5); RouterOS shows them only when yes
 allow-dual-stack-queue: bool; default=false
