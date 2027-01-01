@@ -381,8 +381,8 @@ hw-caps: ro; mu
 current-country: ro; o; WifiCountry
 interface: ro; 
 current-channels: ro; mu
-hw-type: ro; 
-min-antenna-gain: ro; u8
+hw-type: ro; o
+min-antenna-gain: ro; o; u8
 ciphers: ro; mu
 local: ro; o; bool
 rx-chains: ro; mu; u8
@@ -390,17 +390,17 @@ bands: ro; mu
 current-gopclasses: ro; mu; u8
 radio-mac: ro; MacAddress
 current-max-reg-power: ro; o; i16
-max-interfaces: ro; u16
-max-vlans: ro; u16
+max-interfaces: ro; o; u16
+max-vlans: ro; o; u16
 countries: ro; mu
 5g-channels: ro; mu; u16
-max-station-interfaces: ro; u8
+max-station-interfaces: ro; o; u8
 cap: ro; o
-max-peers: ro; u16
+max-peers: ro; o; u16
 tx-chains: ro; mu; u8
 afc-deployment: ro; o
 2g-channels: ro; mu; u16
-current-max-tx-power: i16
+current-max-tx-power: ro; o; i16
 .id: ro; Id; id
 
 /interface/wifi/radio/settings:is-single;

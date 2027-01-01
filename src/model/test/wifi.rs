@@ -3,6 +3,7 @@
 use crate::model::{
     InterfaceWifiByDefaultName, InterfaceWifiByDefaultNameBuilder,
     InterfaceWifiConfigurationByName, InterfaceWifiConfigurationByNameBuilder,
+    InterfaceWifiRadioState, InterfaceWifiRadioStateBuilder,
 };
 use crate::resource::{CfgResource, DeserializeRosBuilder, DeserializeRosResource};
 
@@ -114,4 +115,41 @@ fn a_radio_dropping_references_unsets_them() {
             "!security.ft",
         ]
     );
+}
+
+/// `/interface/wifi/radio` of a CAPsMAN controller with radios of its own (chateau-11, QCA6018,
+/// RouterOS 7): no row reports `current-max-tx-power`, its own radios (`L`) no
+/// `min-antenna-gain` and no `cap`, the CAPs' radios no `local`. Each decodes instead of failing
+/// the whole table ("Undefined field current-max-tx-power", „Board erfassen“).
+#[test]
+fn reads_the_radios_of_a_controller_and_its_caps() {
+    let own: InterfaceWifiRadioState = build::<InterfaceWifiRadioStateBuilder, _>(&[
+        (b".id", b"*1"),
+        (b"local", b"true"),
+        (b"radio-mac", b"F4:1E:57:50:98:73"),
+        (b"tx-chains", b"0,1"),
+        (b"rx-chains", b"0,1"),
+        (b"bands", b"5ghz-a:20mhz,5ghz-n:20mhz,20/40mhz"),
+        (b"max-vlans", b"128"),
+        (b"max-interfaces", b"16"),
+        (b"max-station-interfaces", b"3"),
+        (b"max-peers", b"512"),
+        (b"hw-type", b"QCA6018"),
+        (b"interface", b"chateau-11-f41e57509873"),
+        (b"current-max-reg-power", b"30"),
+    ]);
+    assert_eq!(own.local, Some(true));
+    assert_eq!(own.cap, None);
+    assert_eq!(own.min_antenna_gain, None);
+    assert_eq!(own.current_max_tx_power, None);
+    let of_cap: InterfaceWifiRadioState = build::<InterfaceWifiRadioStateBuilder, _>(&[
+        (b".id", b"*3"),
+        (b"cap", b"ap-stall@D4:01:C3:E2:7E:1A%*18"),
+        (b"radio-mac", b"D4:01:C3:E2:7E:1A"),
+        (b"min-antenna-gain", b"6"),
+        (b"interface", b"ap-stall-d401c3e27e1a"),
+    ]);
+    assert_eq!(of_cap.local, None);
+    assert_eq!(of_cap.min_antenna_gain, Some(6));
+    assert!(of_cap.cap.is_some());
 }
