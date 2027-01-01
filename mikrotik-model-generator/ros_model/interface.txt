@@ -110,8 +110,8 @@ enabled: bool
 interfaces: mu; ref=>interface;
 lock-to-caps-man: bool
 static-virtual: bool
-locked-caps-man-common-name: ro;
-requested-certificate: ro;
+locked-caps-man-common-name: ro; o
+requested-certificate: ro; o
 
 /interface/wireless/registration-table:
 .id: ro; Id; id

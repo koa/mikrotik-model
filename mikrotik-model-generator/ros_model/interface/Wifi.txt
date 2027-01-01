@@ -167,10 +167,10 @@ enabled: YesNo
 lock-to-caps-man: o; bool
 slaves-datapath: o; unset; ref=>wifi-datapath;
 slaves-static: o; bool
-current-caps-man-identity: ro; 
-locked-caps-man-common-name: ro; 
-requested-certificate: ro; 
-current-caps-man-address: ro; 
+current-caps-man-identity: ro; o
+locked-caps-man-common-name: ro; o
+requested-certificate: ro; o
+current-caps-man-address: ro; o
 
 /interface/wifi/capsman:is-single;
 ca-certificate: o; k; none; auto;
@@ -430,7 +430,7 @@ interface: ro;
 
 /interface/wifi/security:can-add;
 authentication-types: o;mu;WifiAuthenticationTypes
-comment: 
+comment: o
 connect-group: o
 connect-priority: o; u32
 dh-groups: o;mu;enum=19,20,21
@@ -486,7 +486,7 @@ wnm: o; bool
 about: ro; o
 
 /interface/wifi/steering/neighbor-group:
-comment: ro
+comment: ro; o
 name: ro; ref=wifi-neighbor-group
 about: ro; o
 bssids: ro; mu;MacAddress

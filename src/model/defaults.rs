@@ -2,7 +2,6 @@
 // RouterOS.
 #![allow(clippy::derivable_impls)]
 use super::*;
-use crate::value::Auto;
 use crate::{
     value,
     value::{HasDisabled, HasNone},
@@ -939,18 +938,18 @@ impl Default for CapsManProvisioningCfg {
 impl Default for SystemHealthSettingsCfg {
     fn default() -> Self {
         SystemHealthSettingsCfg {
-            cpu_overtemp_check: false,
-            cpu_overtemp_startup_delay: Default::default(),
-            cpu_overtemp_threshold: 0,
-            fan_control_interval: Default::default(),
-            fan_full_speed_temp: 0,
-            fan_min_speed_percent: 0,
-            fan_mode: Auto::Auto,
-            fan_on_threshold: 0,
-            fan_switch: Auto::Auto,
-            fan_target_temp: 0,
-            use_fan: HealthFan::Auxiliary,
-            use_fan_2: HealthFan::Auxiliary,
+            cpu_overtemp_check: None,
+            cpu_overtemp_startup_delay: None,
+            cpu_overtemp_threshold: None,
+            fan_control_interval: None,
+            fan_full_speed_temp: None,
+            fan_min_speed_percent: None,
+            fan_mode: None,
+            fan_on_threshold: None,
+            fan_switch: None,
+            fan_target_temp: None,
+            use_fan: None,
+            use_fan_2: None,
         }
     }
 }

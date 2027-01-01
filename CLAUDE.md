@@ -46,7 +46,13 @@ counts once in `finds_static_only` and `is_secret`), GRE, GRE6, IPIP, EoIP, the
 OpenVPN client, server and bindings, IPsec's profiles, proposals, peers, identities and
 policies, and `/routing/bgp/session`; `/ipv6/route` takes a static route (`dst-address`,
 `gateway`, `comment`), the rest is read only. A `/file` entry's
-`/interface/wifi/radio` is read only too: a controller's own radios (`L`) report no
+What a device leaves out depending on its board, chip or packages is optional (`o`): a row lacking a
+required field fails its whole table. netbox-provisioner's example `missing_fields` names every
+such field per table on a device (2027-01-01: the lab's hEX, CRS125, CRS226 and netPower, and
+chateau-11 gave the switch's ports, hosts, rules and port isolation, `/system/health/settings`,
+`/system/package/update`, the CAP and CAPsMAN certificate fields, a WiFi security's and the old
+manager interface's `comment`); every read-only field of `/interface/ethernet/switch/port` is
+optional, each chip reports other counters. `/interface/wifi/radio` is read only too: a controller's own radios (`L`) report no
 `min-antenna-gain` and no `cap`, its CAPs' radios no `local`, none `current-max-tx-power`
 (chateau-11, QCA6018), so only `.id`, `interface` and `radio-mac` are required there. `.id` is not a number (`**1louYup4…`). `/ip/route`'s `hw-offloaded` is optional (a CHR doesn't
 report it). `collect_resource` reads dynamic entries too (routes); only `PrintKeyed` leaves them

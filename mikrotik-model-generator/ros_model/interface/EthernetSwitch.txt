@@ -165,176 +165,176 @@ icmp-reply-on-error: o; bool
 hw-supports-fasttrack: o; ro
 
 /interface/ethernet/switch/host:can-add;
-copy-to-cpu: bool
-drop: bool
+copy-to-cpu: o; bool
+drop: o; bool
 mac-address:
-mirror: bool
+mirror: o; bool
 ports: mu; ref=>interface
-redirect-to-cpu: bool
-share-vlan-learned: bool
+redirect-to-cpu: o; bool
+share-vlan-learned: o; bool
 switch: ref=>switch
-vlan-id: auto;
+vlan-id: o; auto
 dynamic: bool; ro;
 invalid: bool; ro;
 timeout: ro;
 about: ro; o
 
 /interface/ethernet/switch/port:
-default-vlan-id: auto;
-vlan-header: enum= add-if-missing, always-strip, leave-as-is;
-vlan-mode: disabled; enum= check, fallback, secure;
-name: ro;
-tx-512-1023: ro;
-rx-unicast: ro;
-tx-unicast: ro;
-fc-fec-block-uncorrected: ro;
-rx-length-error: ro;
-tx-control: ro;
-tx-rx-256-511: ro;
-tx-rx-128-255: ro;
-tx-queue0-byte: ro;
-tx-underrun: ro;
-driver-rx-byte: ro;
-tx-fragment: ro;
-tx-1519-max: ro;
-rx-1024-max: ro;
-rx-multicast: ro;
-fc-fec-rx-block: ro;
-tx-multiple-collision: ro;
-policy-drop-packet: ro;
-tx-too-short: ro;
-tx-all-queue-drop-packet: ro;
-rs-fec-codewords: ro;
-rx-error-events: ro;
-rx-carrier-error: ro;
-rx-too-short: ro;
-tx-multicast: ro;
-tx-queue4-byte: ro;
-driver-tx-byte: ro;
-tx-rx-65-127: ro;
-tx-collision: ro;
-tx-fcs-error: ro;
-tx-queue-custom1-drop-packet: ro;
-tx-jabber: ro;
-rs-fec-corrected: ro;
-rx-65-127: ro;
-tx-pause: ro;
-driver-tx-packet: ro;
-tx-drop: ro;
-tx-queue7-packet: ro;
-rx-512-1023: ro;
-rx-unknown-op: ro;
-invalid: ro;
-rx-256-511: ro;
-tx-queue3-byte: ro;
-tx-late-collision: ro;
-tx-rx-512-1023: ro;
-current-learned: ro;
-tx-deferred: ro;
-tx-queue7-byte: ro;
-rx-1519-max: ro;
-tx-queue1-byte: ro;
-tx-queue5-packet: ro;
-fc-fec-block-corrected: ro;
-rx-overflow: ro;
-rx-broadcast: ro;
-not-learned: ro;
-tx-too-long: ro;
-rx-packet: ro;
-tx-1024-max: ro;
-tx-excessive-collision: ro;
-tx-queue0-packet: ro;
-tx-rx-1519-max: ro;
-tx-bytes: ro;
-tx-queue-custom0-drop-byte: ro;
-tx-1024-1518: ro;
-rx-too-long: ro;
-tx-queue-custom1-drop-byte: ro;
-tx-queue2-packet: ro;
-tx-single-collision: ro;
-rx-code-error: ro;
-tx-queue2-byte: ro;
-rx-1024-1518: ro;
-rx-ip-header-checksum-error: ro;
-tx-64: ro;
-rx-drop: ro;
-switch: ro; ref=>switch
-tx-queue3-packet: ro;
+default-vlan-id: o; auto
+vlan-header: o; enum= add-if-missing, always-strip, leave-as-is
+vlan-mode: o; disabled; enum= check, fallback, secure
+name: ro; o
+tx-512-1023: ro; o
+rx-unicast: ro; o
+tx-unicast: ro; o
+fc-fec-block-uncorrected: ro; o
+rx-length-error: ro; o
+tx-control: ro; o
+tx-rx-256-511: ro; o
+tx-rx-128-255: ro; o
+tx-queue0-byte: ro; o
+tx-underrun: ro; o
+driver-rx-byte: ro; o
+tx-fragment: ro; o
+tx-1519-max: ro; o
+rx-1024-max: ro; o
+rx-multicast: ro; o
+fc-fec-rx-block: ro; o
+tx-multiple-collision: ro; o
+policy-drop-packet: ro; o
+tx-too-short: ro; o
+tx-all-queue-drop-packet: ro; o
+rs-fec-codewords: ro; o
+rx-error-events: ro; o
+rx-carrier-error: ro; o
+rx-too-short: ro; o
+tx-multicast: ro; o
+tx-queue4-byte: ro; o
+driver-tx-byte: ro; o
+tx-rx-65-127: ro; o
+tx-collision: ro; o
+tx-fcs-error: ro; o
+tx-queue-custom1-drop-packet: ro; o
+tx-jabber: ro; o
+rs-fec-corrected: ro; o
+rx-65-127: ro; o
+tx-pause: ro; o
+driver-tx-packet: ro; o
+tx-drop: ro; o
+tx-queue7-packet: ro; o
+rx-512-1023: ro; o
+rx-unknown-op: ro; o
+invalid: ro; o
+rx-256-511: ro; o
+tx-queue3-byte: ro; o
+tx-late-collision: ro; o
+tx-rx-512-1023: ro; o
+current-learned: ro; o
+tx-deferred: ro; o
+tx-queue7-byte: ro; o
+rx-1519-max: ro; o
+tx-queue1-byte: ro; o
+tx-queue5-packet: ro; o
+fc-fec-block-corrected: ro; o
+rx-overflow: ro; o
+rx-broadcast: ro; o
+not-learned: ro; o
+tx-too-long: ro; o
+rx-packet: ro; o
+tx-1024-max: ro; o
+tx-excessive-collision: ro; o
+tx-queue0-packet: ro; o
+tx-rx-1519-max: ro; o
+tx-bytes: ro; o
+tx-queue-custom0-drop-byte: ro; o
+tx-1024-1518: ro; o
+rx-too-long: ro; o
+tx-queue-custom1-drop-byte: ro; o
+tx-queue2-packet: ro; o
+tx-single-collision: ro; o
+rx-code-error: ro; o
+tx-queue2-byte: ro; o
+rx-1024-1518: ro; o
+rx-ip-header-checksum-error: ro; o
+tx-64: ro; o
+rx-drop: ro; o
+switch: ro; o; ref=>switch
+tx-queue3-packet: ro; o
 about: ro; o
-rx-128-255: ro;
-rx-bytes: ro;
-rx-control: ro;
-tx-256-511: ro;
-tx-queue1-packet: ro;
-tx-128-255: ro;
-rx-jabber: ro;
-tx-broadcast: ro;
-tx-all-queue-drop-byte: ro;
-driver-rx-packet: ro;
-rs-fec-symbol-error: ro;
-tx-65-127: ro;
-rx-pause: ro;
-rx-tcp-checksum-error: ro;
-tx-rx-64: ro;
-rx-fcs-error: ro;
-rs-fec-uncorrected: ro;
-tx-rx-1024-max: ro;
-running: ro;
-tx-queue-custom0-drop-packet: ro;
-rx-align-error: ro;
-tx-excessive-deferred: ro;
-tx-packet: ro;
-tx-pause-honored: ro;
-tx-rx-1024-1518: ro;
-rx-fragment: ro;
-tx-carrier-sense-error: ro;
-rx-64: ro;
-tx-queue5-byte: ro;
-tx-total-collision: ro;
-tx-queue4-packet: ro;
-custom-drop-packet: ro;
-rx-udp-checksum-error: ro;
-tx-queue6-packet: ro;
-tx-queue6-byte: ro;
+rx-128-255: ro; o
+rx-bytes: ro; o
+rx-control: ro; o
+tx-256-511: ro; o
+tx-queue1-packet: ro; o
+tx-128-255: ro; o
+rx-jabber: ro; o
+tx-broadcast: ro; o
+tx-all-queue-drop-byte: ro; o
+driver-rx-packet: ro; o
+rs-fec-symbol-error: ro; o
+tx-65-127: ro; o
+rx-pause: ro; o
+rx-tcp-checksum-error: ro; o
+tx-rx-64: ro; o
+rx-fcs-error: ro; o
+rs-fec-uncorrected: ro; o
+tx-rx-1024-max: ro; o
+running: ro; o
+tx-queue-custom0-drop-packet: ro; o
+rx-align-error: ro; o
+tx-excessive-deferred: ro; o
+tx-packet: ro; o
+tx-pause-honored: ro; o
+tx-rx-1024-1518: ro; o
+rx-fragment: ro; o
+tx-carrier-sense-error: ro; o
+rx-64: ro; o
+tx-queue5-byte: ro; o
+tx-total-collision: ro; o
+tx-queue4-packet: ro; o
+custom-drop-packet: ro; o
+rx-udp-checksum-error: ro; o
+tx-queue6-packet: ro; o
+tx-queue6-byte: ro; o
 
 /interface/ethernet/switch/port-isolation:
-forwarding-override:
-name: ro;
+forwarding-override: o
+name: ro; o
 about: ro; o
-switch: ro; ref=>switch
-invalid: ro;
+switch: ro; o; ref=>switch
+invalid: ro; o
 
 /interface/ethernet/switch/rule:can-add;
-comment:
+comment: o
 copy-to-cpu: bool
 disabled: bool
-dscp: u8
-dst-address:
-dst-address6:
-dst-mac-address:
-dst-port: u16
-flow-label: u32
+dscp: o; u8
+dst-address: o
+dst-address6: o
+dst-mac-address: o
+dst-port: o; u16
+flow-label: o; u32
 mac-protocol: hex; u16
 mirror: bool
-new-dst-ports:
-new-vlan-id: u16
-new-vlan-priority: u8
-ports:
-protocol: u8
-rate:
+new-dst-ports: o
+new-vlan-id: o; u16
+new-vlan-priority: o; u8
+ports: o
+protocol: o; u8
+rate: o
 redirect-to-cpu: bool
-src-address:
-src-address6:
-src-mac-address:
-src-port: u16
+src-address: o
+src-address6: o
+src-mac-address: o
+src-port: o; u16
 switch: ref=>switch
-traffic-class: u8
-vlan-header: enum= not-present, present;
-vlan-id: u16
-vlan-priority: u8
+traffic-class: o; u8
+vlan-header: o; enum= not-present, present
+vlan-id: o; u16
+vlan-priority: o; u8
 dynamic: bool; ro;
 about: ro; o
-internal-priority: ro;
+internal-priority: ro; o
 invalid: bool; ro;
 
 /interface/ethernet/switch/vlan:can-add;

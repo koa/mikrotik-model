@@ -5,11 +5,11 @@ enabled: bool
 package-path: 
 require-peer-certificate: bool
 upgrade-policy: none; enum= require-same-version, suggest-same-version; 
-generated-ca-certificate: ro; 
-generated-certificate: ro; 
+generated-ca-certificate: ro; o
+generated-certificate: ro; o
 
 /caps-man/manager/interface:can-add;
-comment: 
+comment: o
 disabled: bool
 forbid: bool
 interface: ref=>interface; 

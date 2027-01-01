@@ -36,6 +36,6 @@ about: ro; o
 /system/package/update:is-single;
 channel: enum= development, long-term, stable, testing; 
 installed-version: ro; 
-status: ro; 
-latest-version: ro; 
+status: ro; o
+latest-version: ro; o
 
