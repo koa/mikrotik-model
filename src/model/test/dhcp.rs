@@ -114,3 +114,46 @@ fn dropping_bootp_settings_writes_their_defaults() {
     );
     assert_eq!(plain.0.changed_values(&server(base).0).count(), 0);
 }
+
+/// A server handing out its static leases only (`address-pool=static-only`, a /30 whose one
+/// client address is a static lease) refers to no pool, so it waits for none; one with a pool
+/// waits for it.
+#[test]
+fn a_static_only_server_refers_to_no_pool() {
+    use crate::{
+        model::ReferenceType, resource::RosResource, value::DhcpAddressPool, value::RosValue,
+    };
+    fn server(pool: &[u8]) -> IpDhcpServerByName {
+        let mut builder = IpDhcpServerByNameBuilder::init(&Default::default());
+        for (key, value) in [
+            (&b"name"[..], &b"dhcp-ether14"[..]),
+            (b"interface", b"ether14"),
+            (b"address-pool", pool),
+            (b"disabled", b"false"),
+            (b"use-radius", b"no"),
+        ] {
+            builder.append_field(key, Some(value));
+        }
+        builder.build().unwrap()
+    }
+    let static_only = server(b"static-only");
+    assert_eq!(static_only.0.address_pool, DhcpAddressPool::StaticOnly);
+    assert_eq!(&*static_only.0.address_pool.encode_ros(), b"static-only");
+    assert!(
+        !static_only
+            .0
+            .consumes_reference()
+            .any(|(kind, _)| kind == ReferenceType::Ipv4Pool)
+    );
+    let pooled = server(b"dhcp-ether14");
+    assert_eq!(
+        pooled.0.address_pool,
+        DhcpAddressPool::Pool(b"dhcp-ether14".as_slice().into())
+    );
+    assert!(
+        pooled
+            .0
+            .consumes_reference()
+            .any(|(kind, name)| kind == ReferenceType::Ipv4Pool && *name == *b"dhcp-ether14")
+    );
+}

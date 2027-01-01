@@ -2,7 +2,8 @@
 .id: ro; Id
 add-arp: o; bool
 address-lists: mu; ref=>address-list
-address-pool: ref=>ipv4-pool
+# `static-only`: the static leases only, no pool (a network without a free address)
+address-pool: ref=>ipv4-pool; DhcpAddressPool
 allow-dual-stack-queue: o; bool
 always-broadcast: o; bool
 authoritative: o; enum= after-10sec-delay, after-2sec-delay, no, yes;

@@ -1035,6 +1035,44 @@ fn split_once(value: &[u8], char: u8) -> Option<(&[u8], &[u8])> {
     Option::zip(first_part, second_part)
 }
 
+/// The `address-pool` of a DHCP server: a pool by name, or `static-only`, a server handing out
+/// its static leases only (a network whose every address is taken has no pool).
+#[derive(Debug, Eq, PartialEq, Clone)]
+pub enum DhcpAddressPool {
+    StaticOnly,
+    Pool(AsciiString),
+}
+
+impl From<AsciiString> for DhcpAddressPool {
+    fn from(name: AsciiString) -> Self {
+        DhcpAddressPool::Pool(name)
+    }
+}
+
+impl RosValue for DhcpAddressPool {
+    fn parse_ros(value: &[u8]) -> ParseRosValueResult<Self> {
+        match value {
+            b"static-only" => ParseRosValueResult::Value(DhcpAddressPool::StaticOnly),
+            name => AsciiString::parse_ros(name).map(DhcpAddressPool::Pool),
+        }
+    }
+
+    fn encode_ros(&self) -> Cow<'_, [u8]> {
+        match self {
+            DhcpAddressPool::StaticOnly => Cow::Borrowed(b"static-only"),
+            DhcpAddressPool::Pool(name) => name.encode_ros(),
+        }
+    }
+
+    /// `static-only` refers to no pool.
+    fn referenced(&self) -> Option<Cow<'_, [u8]>> {
+        match self {
+            DhcpAddressPool::StaticOnly => None,
+            DhcpAddressPool::Pool(name) => Some(name.encode_ros()),
+        }
+    }
+}
+
 #[derive(Debug, Eq, PartialEq, Clone)]
 pub enum IpOrInterface {
     Ip(IpAddr),

@@ -159,6 +159,9 @@ The static DHCP leases (`/ip/dhcp-server/lease`, keyed by `address`) are such a 
 reads back as `none` (`none; default=none`), `queue-type` and `insert-queue-before` take only
 `!field`, and `server=""` is ambiguous while `server=all` drops the field, so `server` is
 optional and a target always names one. A lease by client ID has no `mac-address`.
+A server's `address-pool` is a `DhcpAddressPool`: a pool by name or `static-only`, the static
+leases only (a network whose every client address is a static lease has no pool); `static-only`
+refers to no pool (`RosValue::referenced`), so the server waits for none.
 
 `sort_mutations` orders the mutations from what each one needs and takes, besides the names it
 refers to (`depends`) and makes (`provides`). An update depends only on the references it writes

@@ -553,7 +553,7 @@ impl Default for IpDhcpServerCfg {
         IpDhcpServerCfg {
             add_arp: None,
             address_lists: Default::default(),
-            address_pool: b"static-only".into(),
+            address_pool: DhcpAddressPool::StaticOnly,
             allow_dual_stack_queue: None,
             always_broadcast: None,
             authoritative: None,

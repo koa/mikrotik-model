@@ -65,7 +65,10 @@ pub fn generator() -> syn::File {
         parse_quote!(
             use crate::{
                 resource,
-                value::{self, IpOrInterface, ClockDate, ClockFrequency, Id, LogTime, SubjectAltName, TimeOfDay},
+                value::{
+                    self, IpOrInterface, ClockDate, DhcpAddressPool, ClockFrequency, Id, LogTime,
+                    SubjectAltName, TimeOfDay,
+                },
                 ascii::{self, AsciiString},
             };
         ),
